@@ -1814,7 +1814,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "렌더링된 HTML 미리보기",
       "title": "HTML 미리보기",
-      "viewHtmlSource": "HTML 소스 보기"
+      "viewHtmlSource": "HTML 소스 보기",
+      "openFullPage": "전체 화면으로 보기"
     },
     "jiraConnectPrompt": {
       "checkAgain": "다시 확인",

@@ -1929,7 +1929,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "Предпросмотр HTML-страницы",
       "title": "Предпросмотр HTML",
-      "viewHtmlSource": "Показать исходный код HTML"
+      "viewHtmlSource": "Показать исходный код HTML",
+      "openFullPage": "Открыть полностью"
     },
     "jiraConnectPrompt": {
       "checkAgain": "Проверить снова",

@@ -1823,7 +1823,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "Gerendertes HTML in der Vorschau anzeigen",
       "title": "HTML-Vorschau",
-      "viewHtmlSource": "HTML-Quelltext anzeigen"
+      "viewHtmlSource": "HTML-Quelltext anzeigen",
+      "openFullPage": "Ganze Seite öffnen"
     },
     "jiraConnectPrompt": {
       "checkAgain": "Erneut prüfen",

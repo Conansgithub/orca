@@ -10,7 +10,9 @@ import { MobileFilePreviewSourceText } from './MobileFilePreviewSourceText'
 import type { MobileFilePreviewLineColumn } from './mobile-file-preview-line-column'
 import { filePreviewStylesSheet } from './mobile-file-preview-styles'
 import { MobilePanZoomImage } from '../media/presentation/MobilePanZoomImage'
-import { MobileHtmlPreview } from './documents/MobileHtmlPreview'
+import { MobileHtmlPreview, type MobileHtmlPreviewProps } from './documents/MobileHtmlPreview'
+import { useEffect } from 'react'
+import { useHtmlOpener } from '../../platform/html-opener'
 import { MobileSvgPreview } from './documents/MobileSvgPreview'
 import {
   MobileLoadErrorState,
@@ -165,7 +167,10 @@ export function MobileFilePreviewBody({
         renderSource={renderSource}
       />
     ) : (
-      <MobileHtmlPreview
+      <HtmlFilePreview
+        worktreeId={options.worktreeId}
+        relativePath={options.relativePath}
+        lineTargeted={Boolean(options.lineColumn?.line)}
         html={content}
         mode={options.previewMode}
         notice={notice}
@@ -203,4 +208,27 @@ function EditablePreviewSource(options: {
       onDraftChange={options.onDraftChange}
     />
   )
+}
+
+// Fork (Conansgithub/orca): open HTML files straight into the full native viewer once; the button reopens it.
+function HtmlFilePreview({
+  worktreeId,
+  relativePath,
+  lineTargeted,
+  ...preview
+}: MobileHtmlPreviewProps & { worktreeId?: string; relativePath: string; lineTargeted: boolean }) {
+  const openHtml = useHtmlOpener()
+  const openFull =
+    openHtml && worktreeId
+      ? () => void openHtml({ worktreeId, relativePath }).catch(() => {})
+      : undefined
+  const autoOpen = !lineTargeted && openFull !== undefined
+  useEffect(() => {
+    if (autoOpen) {
+      openFull?.()
+    }
+    // Once per file: re-renders recreate openFull but must not reopen a viewer the user closed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpen, worktreeId, relativePath])
+  return <MobileHtmlPreview {...preview} onOpenFull={openFull} />
 }

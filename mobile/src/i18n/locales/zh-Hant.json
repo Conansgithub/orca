@@ -1819,7 +1819,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "預覽 HTML 呈現結果",
       "title": "HTML 預覽",
-      "viewHtmlSource": "檢視 HTML 原始碼"
+      "viewHtmlSource": "檢視 HTML 原始碼",
+      "openFullPage": "完整顯示"
     },
     "jiraConnectPrompt": {
       "checkAgain": "再次檢查",
