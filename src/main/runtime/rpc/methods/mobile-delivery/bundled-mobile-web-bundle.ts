@@ -13,6 +13,10 @@ import {
 
 const MANIFEST_FILENAME = 'manifest.json'
 
+/** Fork (Conansgithub/orca): a bundle in userData/<this> is served instead of the installed one, so phone UI
+ * changes reach phones without a desktop restart (config/scripts/desktop-distribution/macos/fork-hot-swap-mobile-web.sh). */
+export const MOBILE_WEB_OVERRIDE_DIRNAME = 'mobile-web-override'
+
 export type BundledMobileWebBundle = {
   root: string
   manifest: MobileWebBundleManifest
@@ -46,9 +50,23 @@ function candidateBundleRoots(appPath: string): string[] {
   ]
 }
 
+// Checked on every load, ahead of the cached install root, so a swap in or out needs no restart.
+async function loadMobileWebOverride(): Promise<BundledMobileWebBundle | null | undefined> {
+  const root = join(getAppEnvironment().getPath('userData'), MOBILE_WEB_OVERRIDE_DIRNAME)
+  const manifestPath = join(root, MANIFEST_FILENAME)
+  const raw = await readFile(manifestPath).catch(() => undefined)
+  return raw === undefined
+    ? undefined
+    : parseAndCacheBundledMobileWebBundle(root, manifestPath, raw)
+}
+
 export async function loadBundledMobileWebBundle(): Promise<BundledMobileWebBundle | null> {
   if (!hasAppEnvironment()) {
     return null
+  }
+  const override = await loadMobileWebOverride()
+  if (override !== undefined) {
+    return override
   }
   const appPath = getAppEnvironment().getAppPath()
   if (inFlightLoad?.appPath === appPath) {
