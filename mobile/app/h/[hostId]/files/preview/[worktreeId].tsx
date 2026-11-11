@@ -14,6 +14,10 @@ import {
   shellScreenRouteKey
 } from '../../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { MobileWebShellScreen } from '../../../../../src/mobile-web-shell/MobileWebShellScreen'
+import {
+  HtmlOpenOnEntryContext,
+  useHtmlOpenOnEntry
+} from '../../../../../src/platform/native-file-verbs'
 import { PageRouteUnavailableScreen } from '../../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
 import { firstParam } from '../../../../../src/navigation/route-param-reader'
 
@@ -40,6 +44,8 @@ export default withWorkspaceRoute(function MobileFilePreviewRoute() {
   }>()
   const route = normalizeMobileFilePreviewRouteParams(params, t)
   const executionHost = useWorkspaceExecutionHost()
+  // Fork (Conansgithub/orca): HTML files open full screen while the page is still booting.
+  const openHtmlOnEntry = useHtmlOpenOnEntry(route.ok ? route.params : null, executionHost)
 
   const shellRoute = route.ok
     ? shellScreenRoute({
@@ -59,10 +65,12 @@ export default withWorkspaceRoute(function MobileFilePreviewRoute() {
   }
   // Key by full route including params: remount drops old grants and re-inits the page, which learns its file only once from init.
   return (
-    <MobileWebShellScreen
-      key={shellScreenRouteKey(shellRoute)}
-      hostId={route.params.hostId}
-      route={shellRoute}
-    />
+    <HtmlOpenOnEntryContext.Provider value={openHtmlOnEntry}>
+      <MobileWebShellScreen
+        key={shellScreenRouteKey(shellRoute)}
+        hostId={route.params.hostId}
+        route={shellRoute}
+      />
+    </HtmlOpenOnEntryContext.Provider>
   )
 })
