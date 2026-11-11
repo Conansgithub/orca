@@ -1,18 +1,31 @@
 // Fork (Conansgithub/orca): pure parts of the native HTML viewer, shared by the verb server and the UI host.
-export type HtmlPage = { html: string; title: string }
+/** `key` names the file; the viewer opens on `loading` at once, so a slow read never shows the in-page preview. */
+export type HtmlPage = { key: string; title: string } & (
+  | { status: 'loading' }
+  | { status: 'ready'; html: string }
+  | { status: 'error'; message: string }
+)
 
 // Relative URLs resolve here and fail harmlessly; the file's own folder lives on the desktop.
 export const NATIVE_HTML_BASE_URL = 'https://orca-file-preview.invalid/'
 
 let presenter: ((page: HtmlPage | null) => void) | null = null
+let shown: HtmlPage | null = null
 
 /** The mounted NativeHtmlViewerHost registers itself; with none mounted, opens are dropped. */
 export function setHtmlPagePresenter(next: ((page: HtmlPage | null) => void) | null): void {
   presenter = next
+  shown = null
 }
 
-export function presentHtmlPage(page: HtmlPage): void {
+/** `null` closes the viewer; the host closes through here too, so `shownHtmlPage` stays true. */
+export function presentHtmlPage(page: HtmlPage | null): void {
+  shown = presenter ? page : null
   presenter?.(page)
+}
+
+export function shownHtmlPage(): HtmlPage | null {
+  return shown
 }
 
 /** Pages written for desktop browsers often omit the viewport tag and would lay out 980px wide. */

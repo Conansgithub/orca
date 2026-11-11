@@ -1,7 +1,7 @@
 // Fork (Conansgithub/orca): full-screen WebView for native.html.view, mounted once in the root layout.
 // The WebView gets no onMessage/injected bridge, so the page cannot reach the app or the desktop connection.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Linking, Modal, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, Modal, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { X } from 'lucide-react-native'
@@ -9,6 +9,7 @@ import { colors, spacing } from '../theme/mobile-theme'
 import {
   keepsHtmlNavigationInside,
   NATIVE_HTML_BASE_URL,
+  presentHtmlPage,
   setHtmlPagePresenter,
   withMobileViewport,
   type HtmlPage
@@ -20,10 +21,13 @@ export function NativeHtmlViewerHost() {
     setHtmlPagePresenter(setPage)
     return () => setHtmlPagePresenter(null)
   }, [])
+  const html = page?.status === 'ready' ? page.html : null
   const source = useMemo(
-    () => (page ? { html: withMobileViewport(page.html), baseUrl: NATIVE_HTML_BASE_URL } : null),
-    [page]
+    () =>
+      html === null ? null : { html: withMobileViewport(html), baseUrl: NATIVE_HTML_BASE_URL },
+    [html]
   )
+  const close = useCallback(() => presentHtmlPage(null), [])
   const onNavigate = useCallback((request: WebViewNavigation) => {
     if (keepsHtmlNavigationInside(request.url)) {
       return true
@@ -31,11 +35,11 @@ export function NativeHtmlViewerHost() {
     void Linking.openURL(request.url).catch(() => {})
     return false
   }, [])
-  if (!page || !source) {
+  if (!page) {
     return null
   }
   return (
-    <Modal visible animationType="slide" onRequestClose={() => setPage(null)}>
+    <Modal visible animationType="slide" onRequestClose={close}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bgBase }} edges={['top', 'bottom']}>
         <View
           style={{
@@ -47,7 +51,7 @@ export function NativeHtmlViewerHost() {
           }}
         >
           <Pressable
-            onPress={() => setPage(null)}
+            onPress={close}
             accessibilityRole="button"
             accessibilityLabel="Close"
             hitSlop={12}
@@ -58,17 +62,25 @@ export function NativeHtmlViewerHost() {
             {page.title}
           </Text>
         </View>
-        <WebView
-          style={{ flex: 1 }}
-          source={source}
-          originWhitelist={['*']}
-          javaScriptEnabled
-          domStorageEnabled
-          mixedContentMode="always"
-          allowsFullscreenVideo
-          setSupportMultipleWindows={false}
-          onShouldStartLoadWithRequest={onNavigate}
-        />
+        {page.status === 'error' ? (
+          <Text style={{ margin: spacing.lg, color: colors.textPrimary, fontSize: 15 }}>
+            {page.message}
+          </Text>
+        ) : !source ? (
+          <ActivityIndicator style={{ flex: 1 }} color={colors.textPrimary} />
+        ) : (
+          <WebView
+            style={{ flex: 1 }}
+            source={source}
+            originWhitelist={['*']}
+            javaScriptEnabled
+            domStorageEnabled
+            mixedContentMode="always"
+            allowsFullscreenVideo
+            setSupportMultipleWindows={false}
+            onShouldStartLoadWithRequest={onNavigate}
+          />
+        )}
       </SafeAreaView>
     </Modal>
   )
