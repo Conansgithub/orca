@@ -1,5 +1,8 @@
 import { useMemo } from 'react'
-import { View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
+import { Maximize2 } from 'lucide-react-native'
+import { spacing } from '../../../theme/mobile-theme'
+import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { MobilePreviewMode } from './MobilePreviewSourceTabs'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
@@ -14,6 +17,8 @@ export type MobileHtmlPreviewProps = {
   mode: MobilePreviewMode
   /** Shown above the frame, e.g. a save failure the Source view would otherwise only show. */
   notice?: React.ReactNode
+  /** Fork (Conansgithub/orca): opens the file in the shell's full native WebView (scripts, network). */
+  onOpenFull?: () => void
 }
 
 // Deny scripts/same-origin: artifact gets opaque origin without storage/cookies or shell bridge; native also rejects non-main-frame messages.
@@ -27,7 +32,15 @@ export const MOBILE_HTML_PREVIEW_SEALED_SANDBOX = ''
 // Use srcdoc: inherits shipped CSP without matching frame-src; blob is blocked by frame-src none and WebKit frame-ancestors none.
 // Inherited img/font/connect/script policies still constrain artifact; https images can report view through fixed author URL, but scripts cannot add dynamic data.
 // Shell Referrer-Policy:no-referrer is required: WebKit ignores iframe referrerPolicy for srcdoc images, unlike Chromium.
-export function MobileHtmlPreview({ html, renderSource, mode, notice }: MobileHtmlPreviewProps) {
+export function MobileHtmlPreview({
+  html,
+  renderSource,
+  mode,
+  notice,
+  onOpenFull
+}: MobileHtmlPreviewProps) {
+  const t = useMobileTranslation()
+  const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   // Read immutable session grants once after init, before page mounts.
   const linksOpen = useHtmlPreviewLinkGrant()
@@ -43,6 +56,24 @@ export function MobileHtmlPreview({ html, renderSource, mode, notice }: MobileHt
       {mode === 'preview' ? (
         <>
           {notice}
+          {onOpenFull ? (
+            <Pressable
+              onPress={onOpenFull}
+              accessibilityRole="button"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.xs,
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.sm
+              }}
+            >
+              <Maximize2 size={16} color={colors.textPrimary} />
+              <Text style={{ color: colors.textPrimary }}>
+                {t('components.htmlPreview.openFullPage', 'Open full page')}
+              </Text>
+            </Pressable>
+          ) : null}
           <PreviewFrame html={getPreviewHtml()} linksOpen={linksOpen} />
         </>
       ) : (

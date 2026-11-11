@@ -1664,7 +1664,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "İşlenmiş HTML'yi önizle",
       "title": "HTML önizlemesi",
-      "viewHtmlSource": "HTML kaynak kodunu görüntüle"
+      "viewHtmlSource": "HTML kaynak kodunu görüntüle",
+      "openFullPage": "Tam sayfa aç"
     },
     "jiraConnectPrompt": {
       "checkAgain": "Yeniden kontrol et",

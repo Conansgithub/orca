@@ -1714,7 +1714,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "Previsualizar HTML renderizado",
       "title": "Vista previa de HTML",
-      "viewHtmlSource": "Ver el código fuente HTML"
+      "viewHtmlSource": "Ver el código fuente HTML",
+      "openFullPage": "Abrir página completa"
     },
     "jiraConnectPrompt": {
       "checkAgain": "Verificar de nuevo",
