@@ -7,6 +7,15 @@ import {
 
 export const MOBILE_FILE_READ_MAX_BYTES = 512 * 1024
 
+// Fork (Conansgithub/orca): phones render HTML/SVG instead of listing source, so packed pages get more room; stays well under REMOTE_RPC_MAX_CONTENT_BYTES.
+export const MOBILE_RENDERED_MARKUP_READ_MAX_BYTES = 2 * 1024 * 1024
+
+export function mobileFileReadMaxBytes(relativePath: string): number {
+  return /\.(html?|svg)$/i.test(relativePath)
+    ? MOBILE_RENDERED_MARKUP_READ_MAX_BYTES
+    : MOBILE_FILE_READ_MAX_BYTES
+}
+
 export const LOCAL_PREVIEWABLE_BINARY_MAX_BYTES = 10 * 1024 * 1024
 
 export const PREVIEWABLE_BINARY_EMPTY_RESULT_BYTES = Buffer.byteLength(
