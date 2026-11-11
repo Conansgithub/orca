@@ -1818,7 +1818,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "Afficher un aperçu du rendu HTML",
       "title": "Aperçu HTML",
-      "viewHtmlSource": "Afficher le code source HTML"
+      "viewHtmlSource": "Afficher le code source HTML",
+      "openFullPage": "Ouvrir la page complète"
     },
     "jiraConnectPrompt": {
       "checkAgain": "Revérifier",

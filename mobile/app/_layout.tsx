@@ -37,6 +37,7 @@ import { loadHostCatalog } from '../src/host-catalog/host-store'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { subscribeOpenLinks } from '../src/navigation/open-links'
+import { NativeHtmlViewerHost } from '../src/platform/NativeHtmlViewerHost'
 import { resolveHostIdForFingerprint } from '../src/notifications/push-host-fingerprint'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
@@ -315,6 +316,7 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
+                  <NativeHtmlViewerHost />
                 </SideSafeArea>
                 {/* Last, so its waiting drawer sits above whatever screen the link landed on. */}
                 <BotLinkRouter />

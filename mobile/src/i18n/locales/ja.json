@@ -1761,7 +1761,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "レンダリングした HTML をプレビュー",
       "title": "HTMLプレビュー",
-      "viewHtmlSource": "HTML ソースを表示"
+      "viewHtmlSource": "HTML ソースを表示",
+      "openFullPage": "全画面で表示"
     },
     "jiraConnectPrompt": {
       "checkAgain": "再確認",

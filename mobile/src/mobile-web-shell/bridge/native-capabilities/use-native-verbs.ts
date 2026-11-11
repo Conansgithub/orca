@@ -31,6 +31,7 @@ import {
   type BridgeNativeVerb,
   type BridgePdfOpenParams
 } from './bridge-native-verbs'
+import { htmlViewResultSchema, type BridgeHtmlOpenParams } from './bridge-html-file-verbs'
 import { imageResultSchema, type BridgeImageRunParams } from './bridge-image-verbs'
 import {
   BRIDGE_SPEECH_VERB,
@@ -67,6 +68,8 @@ export type NativeVerbs = {
   // Stop carries final ring audio; stopped:false is normal after a repeated stop or an OS-ended capture.
   stopAudio: () => Promise<z.infer<typeof audioStopResultSchema>>
   canOpenPdf: boolean
+  canOpenHtml: boolean
+  openHtml: (params: BridgeHtmlOpenParams) => Promise<void>
   openPdf: (params: BridgePdfOpenParams) => Promise<void>
   cancelPdf: () => Promise<void>
   canOpenDocuments: boolean
@@ -205,6 +208,10 @@ export function useNativeVerbs(): NativeVerbs {
       readAudio: (maxBytes) => call('native.audio.read', { maxBytes }, audioReadResultSchema),
       stopAudio: () => call('native.audio.stop', {}, audioStopResultSchema),
       canOpenPdf: has('native.pdf.view'),
+      canOpenHtml: has('native.html.view'),
+      openHtml: async (params) => {
+        await call('native.html.view', params, htmlViewResultSchema)
+      },
       openPdf: async (params) => {
         await call('native.pdf.view', { action: 'open', ...params }, pdfViewResultSchema)
       },

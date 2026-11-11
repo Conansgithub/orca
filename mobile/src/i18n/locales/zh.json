@@ -1761,7 +1761,8 @@
     "htmlPreview": {
       "previewRenderedHtml": "预览渲染后的 HTML",
       "title": "HTML 预览",
-      "viewHtmlSource": "查看 HTML 源码"
+      "viewHtmlSource": "查看 HTML 源码",
+      "openFullPage": "完整显示"
     },
     "jiraConnectPrompt": {
       "checkAgain": "再次检查",
