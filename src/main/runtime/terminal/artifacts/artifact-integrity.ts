@@ -118,17 +118,20 @@ export function assertTerminalFileGrantFresh(
   }
 }
 
-export function truncateMobileFilePreview(content: string): {
+export function truncateMobileFilePreview(
+  content: string,
+  maxBytes = MOBILE_FILE_READ_MAX_BYTES
+): {
   content: string
   truncated: boolean
   byteLength: number
 } {
   const buffer = Buffer.from(content, 'utf8')
-  if (buffer.byteLength <= MOBILE_FILE_READ_MAX_BYTES) {
+  if (buffer.byteLength <= maxBytes) {
     return { content, truncated: false, byteLength: buffer.byteLength }
   }
   return {
-    content: clampUtf8TextPrefix(content, MOBILE_FILE_READ_MAX_BYTES),
+    content: clampUtf8TextPrefix(content, maxBytes),
     truncated: true,
     byteLength: buffer.byteLength
   }

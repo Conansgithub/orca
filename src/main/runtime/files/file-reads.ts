@@ -19,6 +19,7 @@ import {
   LOCAL_PREVIEWABLE_BINARY_MAX_BYTES,
   MOBILE_FILE_READ_MAX_BYTES,
   RUNTIME_PREVIEWABLE_BINARY_MIME_TYPES,
+  mobileFileReadMaxBytes,
   assertPreviewWithinTransportBudget,
   previewableBinaryByteLimit
 } from './file-preview-budget'
@@ -73,8 +74,9 @@ export class RuntimeFileReads {
     }
 
     const filePath = joinWorktreeRelativePath(worktree.path, relativePath)
-    const content = await readLocalMobileFile(filePath, store)
-    const truncated = truncateMobileFilePreview(content)
+    const maxBytes = mobileFileReadMaxBytes(relativePath)
+    const content = await readLocalMobileFile(filePath, store, maxBytes)
+    const truncated = truncateMobileFilePreview(content, maxBytes)
 
     return {
       worktree: worktree.id,
@@ -269,13 +271,13 @@ async function readPreviewBytes(filePath: string, maxBytes: number): Promise<Buf
   }
 }
 
-async function readLocalMobileFile(filePath: string, store: RuntimeStore): Promise<string> {
+async function readLocalMobileFile(
+  filePath: string,
+  store: RuntimeStore,
+  maxBytes: number
+): Promise<string> {
   // Bound preview reads so large files cannot block the WebSocket.
-  const { bytes } = await readLocalRuntimeFilePrefix(
-    filePath,
-    store,
-    MOBILE_FILE_READ_MAX_BYTES + 1
-  )
+  const { bytes } = await readLocalRuntimeFilePrefix(filePath, store, maxBytes + 1)
   // An extension the list does not know can still be binary; as text, a save would corrupt it.
   if (isBinaryBuffer(bytes)) {
     throw new Error('binary_file')
