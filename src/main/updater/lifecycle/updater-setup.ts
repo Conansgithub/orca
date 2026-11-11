@@ -194,7 +194,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    if (!app.isPackaged) {
+    // Fork (Conansgithub/orca): self-built `-local.` versions must not offer the official release, which would replace the fork.
+    if (!app.isPackaged || app.getVersion().includes('-local.')) {
       return
     }
 
