@@ -60,6 +60,8 @@ export const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_pdf_host_outdated',
   // As native_pdf_host_outdated, for a file being shared.
   'native_file_host_outdated',
+  // Fork (Conansgithub/orca): the desktop truncated the HTML file it sent.
+  'native_html_too_large',
   // The user refused Orca adding to their photo library; only Settings can undo that.
   'native_image_permission_denied'
 ] as const

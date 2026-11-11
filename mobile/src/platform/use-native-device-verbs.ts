@@ -26,7 +26,11 @@ import { directPairingInstallationIds } from '../host-descriptors/direct-pairing
 
 export type NativeDeviceVerb = Exclude<
   BridgeNativeVerb,
-  'native.storage.read' | BridgeHostFileVerb | 'native.image.act' | typeof BRIDGE_STORE_VERB
+  | 'native.storage.read'
+  | BridgeHostFileVerb
+  | 'native.html.view'
+  | 'native.image.act'
+  | typeof BRIDGE_STORE_VERB
 >
 
 // Tie stateful audio/media handlers to the page session so replacement documents cannot inherit abandoned microphones or staged handles.

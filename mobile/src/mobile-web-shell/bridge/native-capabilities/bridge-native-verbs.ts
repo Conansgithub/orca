@@ -33,6 +33,7 @@ import {
   directPairingsParamsSchema,
   directPairingsResultSchema
 } from './bridge-direct-pairings-verb'
+import { BRIDGE_HTML_FILE_VERB_NAMES, BRIDGE_HTML_FILE_VERBS } from './bridge-html-file-verbs'
 import { PAGE_STORAGE_MAX_KEY_CHARS } from '../../page-storage/page-storage-keys'
 import {
   isOfficeDocumentMime,
@@ -60,6 +61,7 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.pdf.view',
   'native.document.view',
   'native.file.share',
+  ...BRIDGE_HTML_FILE_VERB_NAMES,
   'native.image.act',
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
@@ -263,6 +265,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     result: fileShareResultSchema,
     desktop: true
   },
+  ...BRIDGE_HTML_FILE_VERBS,
   'native.image.act': {
     params: imageParamsSchema,
     result: imageResultSchema
