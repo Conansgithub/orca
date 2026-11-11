@@ -36,6 +36,8 @@ import { ensureDesktopNotificationChannel } from '../src/notifications/foregroun
 import { loadHostCatalog } from '../src/host-catalog/host-store'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
+import { subscribeOpenLinks } from '../src/navigation/open-links'
+import { resolveHostIdForFingerprint } from '../src/notifications/push-host-fingerprint'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
@@ -111,6 +113,34 @@ export default function RootLayout() {
   const openNotificationRoute = useOpenNotificationRoute()
   usePairingLinks()
   const splashHiddenRef = useRef(false)
+
+  // Fork addition: orca://open links (see app/open.tsx) navigate exactly like a notification tap.
+  useEffect(
+    () =>
+      subscribeOpenLinks(async (link) => {
+        const hosts = await loadHostCatalog().catch(() => null)
+        const hostId = hosts ? resolveHostIdForFingerprint(link.hostFingerprint, hosts) : null
+        if (!hosts || !hostId) {
+          return
+        }
+        const target = getNotificationNavigationTarget(
+          {
+            hostId,
+            worktreeId: link.worktreeId,
+            ...(link.paneKey ? { paneKey: link.paneKey } : {}),
+            ...(link.executionHost ? { executionHost: link.executionHost } : {})
+          },
+          {
+            knownHostIds: new Set(hosts.map((host) => host.id)),
+            credentialStatusByHostId: new Map(hosts.map((host) => [host.id, host.credentialStatus]))
+          }
+        )
+        if (target) {
+          openNotificationRoute(target)
+        }
+      }),
+    [openNotificationRoute]
+  )
 
   useEffect(() => {
     // Reconcile the crash-persistent pairing journal before another scan can replace it.
@@ -254,6 +284,7 @@ export default function RootLayout() {
                     />
                     <Stack.Screen name="pair-scan" options={{ headerShown: false }} />
                     <Stack.Screen name="pair" options={{ headerShown: false }} />
+                    <Stack.Screen name="open" options={{ headerShown: false }} />
                     <Stack.Screen name="pair-confirm" options={{ headerShown: false }} />
                     <Stack.Screen
                       name="mobile-onboarding"
