@@ -518,6 +518,7 @@ import {
   FileSearch,
   FileTreePath,
   FileUnwatch,
+  PageAssetChunkRead,
   ResolveTerminalPath,
   ServerDirectoryBrowse
 } from './filesystem/files-params'
@@ -1856,6 +1857,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.readDir': FileDirRead,
   'files.readDocPreview': DocPreviewFileRead,
   'files.readDocPreviewChunk': DocPreviewFileReadChunk,
+  'files.readPageAsset': PageAssetChunkRead,
   'files.readPreview': FileOpen,
   'files.readTerminalArtifact': TerminalArtifactFile,
   'files.readTerminalArtifactChunk': TerminalArtifactFileChunk,

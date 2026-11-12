@@ -137,6 +137,15 @@ export const DocPreviewFileReadChunk = lazyZodSchema(() =>
   })
 )
 
+// Fork (Conansgithub/orca): an asset a workspace HTML page links by absolute path from an allowlisted folder
+// (html-plan pages link the plugin runtime under ~/.claude/plugins); the host checks the path, not the worktree.
+export const PageAssetChunkRead = lazyZodSchema(() =>
+  WorktreeSelector.extend({
+    path: z.string().min(1).max(4096),
+    ...FileChunkRange
+  })
+)
+
 export const FileSearch = lazyZodSchema(() =>
   WorktreeSelector.extend({
     query: z
