@@ -31,7 +31,12 @@ import {
   type BridgeNativeVerb,
   type BridgePdfOpenParams
 } from './bridge-native-verbs'
-import { htmlViewResultSchema, type BridgeHtmlOpenParams } from './bridge-html-file-verbs'
+import {
+  fileUrlResultSchema,
+  htmlViewResultSchema,
+  type BridgeFileUrlParams,
+  type BridgeHtmlOpenParams
+} from './bridge-html-file-verbs'
 import { imageResultSchema, type BridgeImageRunParams } from './bridge-image-verbs'
 import {
   BRIDGE_SPEECH_VERB,
@@ -70,6 +75,9 @@ export type NativeVerbs = {
   canOpenPdf: boolean
   canOpenHtml: boolean
   openHtml: (params: BridgeHtmlOpenParams) => Promise<void>
+  /** Fork: a loopback URL for one workspace file (media streaming, large images); false on older shells. */
+  canGetFileUrl: boolean
+  fileUrl: (params: BridgeFileUrlParams) => Promise<string>
   openPdf: (params: BridgePdfOpenParams) => Promise<void>
   cancelPdf: () => Promise<void>
   canOpenDocuments: boolean
@@ -212,6 +220,8 @@ export function useNativeVerbs(): NativeVerbs {
       openHtml: async (params) => {
         await call('native.html.view', params, htmlViewResultSchema)
       },
+      canGetFileUrl: has('native.file.url'),
+      fileUrl: async (params) => (await call('native.file.url', params, fileUrlResultSchema)).url,
       openPdf: async (params) => {
         await call('native.pdf.view', { action: 'open', ...params }, pdfViewResultSchema)
       },
