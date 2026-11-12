@@ -4,7 +4,8 @@ import {
   type ScheduleTimer
 } from '../../platform/timer-scheduler'
 
-const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 15_000, 30_000, 60_000] as const
+// Fork (Conansgithub/orca): capped at 10 s, like the reconnect schedule.
+const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000] as const
 
 type RetryState = {
   failureCount: number

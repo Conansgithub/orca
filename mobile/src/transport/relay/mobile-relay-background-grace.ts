@@ -3,7 +3,8 @@ import type { StableLogicalRpcClient } from '../connection/stable-logical-rpc-cl
 import type { ScheduleTimer } from '../../platform/timer-scheduler'
 
 // Retain a healthy Relay briefly across routine app switches without waking the app.
-export const RELAY_BACKGROUND_GRACE_MS = 30_000
+// Fork (Conansgithub/orca): 3 minutes, so a trip to another app and back needs no reconnect.
+export const RELAY_BACKGROUND_GRACE_MS = 180_000
 // If a retained Relay stays completely silent after foreground return, hedge a parallel replacement dial instead of waiting 4s for liveness timeout.
 export const RELAY_FOREGROUND_HEDGE_MS = 750
 
