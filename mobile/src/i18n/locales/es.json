@@ -2450,7 +2450,9 @@
       "shareHostOutdated": "Actualiza Orca donde se ejecuta este espacio de trabajo para compartir archivos",
       "uploadHere": "Subir aquí",
       "uploadFiles": "Subir archivos",
-      "noFreeCopyName": "No hay un nombre libre para una copia de {{name}}"
+      "noFreeCopyName": "No hay un nombre libre para una copia de {{name}}",
+      "openOnDesktop": "Abrir en el escritorio",
+      "copyContents": "Copiar contenido"
     },
     "fileExplorerUpload": {
       "waiting": "En espera",
@@ -2500,7 +2502,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "Archivo vacío",
-      "imageLabel": "Imagen de {{title}}"
+      "imageLabel": "Imagen de {{title}}",
+      "loadingImage": "Cargando imagen..."
     },
     "filePreviewEditableSource": {
       "editorLabel": "Editor de {{title}}"
@@ -2548,6 +2551,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "Vista previa truncada. Tamaño del archivo: {{size}}.",
+      "wrapOn": "Ajuste: activado",
+      "wrapOff": "Ajuste: desactivado",
+      "loadFull": "Cargar el archivo completo",
       "lineNotLoaded": "La línea {{line}} no está en la parte cargada. Se muestra el final.",
       "linePastEnd": "La línea {{line}} está después del final del archivo. Se muestra el final."
     },
@@ -2580,6 +2586,11 @@
       "discard": "Descartar",
       "restore": "Restaurar",
       "unsavedFrom": "Cambios sin guardar ({{time}})"
+    },
+    "delimitedTable": {
+      "showTable": "Ver como tabla",
+      "showSource": "Ver código fuente",
+      "cut": "Se muestran las primeras {{rows}} filas y {{columns}} columnas. Abre el código fuente para ver el resto."
     },
     "filePreviewActions": {
       "openInSession": "Abrir en sesión",

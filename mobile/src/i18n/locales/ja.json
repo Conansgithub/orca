@@ -2385,7 +2385,9 @@
       "shareHostOutdated": "ファイルを共有するには、このワークスペースを実行している Orca を更新してください",
       "uploadHere": "ここにアップロード",
       "uploadFiles": "ファイルをアップロード",
-      "noFreeCopyName": "{{name}} のコピーに使える名前がありません"
+      "noFreeCopyName": "{{name}} のコピーに使える名前がありません",
+      "openOnDesktop": "デスクトップで開く",
+      "copyContents": "内容をコピー"
     },
     "fileExplorerUpload": {
       "waiting": "待機中",
@@ -2432,7 +2434,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "空のファイル",
-      "imageLabel": "{{title}} の画像"
+      "imageLabel": "{{title}} の画像",
+      "loadingImage": "画像を読み込んでいます…"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} のエディター"
@@ -2480,6 +2483,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "プレビューは一部省略されています。ファイルサイズ: {{size}}。",
+      "wrapOn": "折り返し：オン",
+      "wrapOff": "折り返し：オフ",
+      "loadFull": "ファイル全体を読み込む",
       "lineNotLoaded": "{{line}} 行目は読み込まれた範囲にありません。末尾を表示しています。",
       "linePastEnd": "{{line}} 行目はファイルの末尾より後です。末尾を表示しています。"
     },
@@ -2512,6 +2518,11 @@
       "discard": "破棄",
       "restore": "復元",
       "unsavedFrom": "{{time}} の未保存の編集"
+    },
+    "delimitedTable": {
+      "showTable": "表として表示",
+      "showSource": "ソースを表示",
+      "cut": "最初の {{rows}} 行・{{columns}} 列のみ表示しています。残りはソースで確認してください。"
     },
     "filePreviewActions": {
       "openInSession": "セッションで開く",
