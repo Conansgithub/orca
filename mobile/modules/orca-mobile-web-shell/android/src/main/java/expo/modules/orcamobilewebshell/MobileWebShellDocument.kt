@@ -362,13 +362,16 @@ internal class MobileWebShellDocument(private val context: Context) {
   )
 
   private inner class ShellWebViewClient : WebViewClient() {
-    /** Never null, so no request can fall through to the network. */
+    /** Null only for the app's own loopback file server; nothing else can fall through to the network. */
     override fun shouldInterceptRequest(
       view: WebView,
       request: WebResourceRequest
-    ): WebResourceResponse {
+    ): WebResourceResponse? {
       val response = serveRequest(request)
       if (response != null) return response
+      // Fork (Conansgithub/orca): media and large images stream from the app's loopback file server, whose
+      // per-file token origins (<32 hex>.localhost) the CSP admits for img-src and media-src only.
+      if (!request.isForMainFrame && isLoopbackFileServerUrl(request.url)) return null
       if (request.isForMainFrame) reportDocumentFailure()
       return refusedResponse()
     }
@@ -461,3 +464,8 @@ private val SHELL_OWNED_INSET_TYPES =
   WindowInsetsCompat.Type.systemBars() or
     WindowInsetsCompat.Type.displayCutout() or
     WindowInsetsCompat.Type.ime()
+
+private val LOOPBACK_FILE_SERVER_HOST = Regex("^[0-9a-f]{32}\\.localhost$")
+
+internal fun isLoopbackFileServerUrl(url: android.net.Uri?): Boolean =
+  url?.scheme == "http" && url.port > 0 && LOOPBACK_FILE_SERVER_HOST.matches(url.host ?: "")
