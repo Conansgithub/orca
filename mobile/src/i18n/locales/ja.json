@@ -2894,7 +2894,10 @@
     },
     "activeAgents": {
       "heading": "アクティブ",
-      "seeAll": "すべての Agent を表示"
+      "seeAll": "すべての Agent を表示",
+      "needsYou": "対応待ち",
+      "working": "作業中",
+      "justDone": "完了したばかり"
     },
     "bots": {
       "noBotsTitle": "ボットはまだありません",

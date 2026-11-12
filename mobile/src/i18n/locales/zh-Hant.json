@@ -2894,7 +2894,10 @@
     },
     "activeAgents": {
       "heading": "進行中",
-      "seeAll": "查看所有代理程式"
+      "seeAll": "查看所有代理程式",
+      "needsYou": "需要你",
+      "working": "進行中",
+      "justDone": "剛完成"
     },
     "bots": {
       "noBotsTitle": "還沒有機器人",

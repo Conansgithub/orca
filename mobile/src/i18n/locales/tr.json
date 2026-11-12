@@ -2898,7 +2898,10 @@
     },
     "activeAgents": {
       "heading": "Etkin",
-      "seeAll": "Tüm ajanları gör"
+      "seeAll": "Tüm ajanları gör",
+      "needsYou": "Seni bekliyor",
+      "working": "Çalışıyor",
+      "justDone": "Yeni bitti"
     },
     "bots": {
       "noBotsTitle": "Henüz bot yok",

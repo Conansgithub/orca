@@ -2898,7 +2898,10 @@
     },
     "activeAgents": {
       "heading": "Aktiv",
-      "seeAll": "Alle Agenten anzeigen"
+      "seeAll": "Alle Agenten anzeigen",
+      "needsYou": "Braucht dich",
+      "working": "In Arbeit",
+      "justDone": "Gerade fertig"
     },
     "bots": {
       "noBotsTitle": "Noch keine Bots",

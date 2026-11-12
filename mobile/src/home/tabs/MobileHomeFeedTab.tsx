@@ -28,7 +28,7 @@ import { HOME_EASE_OUT } from './home-tabs'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** Home's first tab: bots, agents that need you or are working, the computers, and Tasks. */
+/** Home's first tab: bots, agents that need you, are working or just finished, the computers, and Tasks. */
 export function MobileHomeFeedTab(props: {
   data: MobileHomeData
   bottomInset: number
@@ -90,7 +90,10 @@ export function MobileHomeFeedTab(props: {
     void data.refreshAgents().finally(() => setRefreshing(false))
   }
   const hasBots = data.bots.rows.length > 0
-  const hasActiveAgents = data.activeAgents.length > 0 || data.activeRowsExpected > 0
+  const hasActiveAgents =
+    data.activeAgents.length > 0 ||
+    data.activeRowsExpected > 0 ||
+    data.recentlyDoneAgents.length > 0
   return (
     <>
       {header}
@@ -126,6 +129,7 @@ export function MobileHomeFeedTab(props: {
             <FeedSection>
               <MobileHomeActiveAgents
                 rows={data.activeAgents}
+                doneRows={data.recentlyDoneAgents}
                 expected={data.activeRowsExpected}
                 hosts={data.sortedHosts}
                 now={data.agentList.now}
