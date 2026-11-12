@@ -1,7 +1,7 @@
 // Fork (Conansgithub/orca): serve `native.html.view` — open an HTML file in NativeHtmlViewerHost, a full-screen
 // WebView that loads it from the loopback file server, so its styles, scripts and images load as on the desktop.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { useFocusEffect, useNavigation } from 'expo-router'
+import { useFocusEffect, useNavigation, useRouter } from 'expo-router'
 import { getRuntimePathBasename } from '../../../src/shared/cross-platform-path'
 import {
   htmlViewParamsSchema,
@@ -102,8 +102,9 @@ export function useNativeHtmlViewer(
   hostId: string,
   openOnEntry?: BridgeHtmlOpenParams
 ): (params: unknown) => Promise<unknown> {
-  const { client } = useHostClient(hostId)
+  const { client, state } = useHostClient(hostId)
   const navigation = useNavigation()
+  const router = useRouter()
   const clientRef = useRef(client)
   useLayoutEffect(() => {
     clientRef.current = client
@@ -116,15 +117,24 @@ export function useNativeHtmlViewer(
   useFocusEffect(useCallback(() => () => viewer.dispose(), [viewer]))
   const entryOpened = useRef(false)
   useEffect(() => {
-    if (!openOnEntry || !client || entryOpened.current) {
+    // A cold start from a link has a client before it is connected; reading then fails with "Not connected".
+    if (!openOnEntry || !client || state !== 'connected' || entryOpened.current) {
       return
     }
     entryOpened.current = true
-    // The viewer has its own static and source views, so closing it leaves this screen too.
-    const leave = () => navigation.canGoBack() && navigation.goBack()
+    // The viewer has its own static and source views, so closing it leaves this screen too: back where
+    // there is a back, else to the file's folder (a link opened on a cold start has nothing behind it).
+    const { worktreeId } = openOnEntry
+    const leave = () =>
+      navigation.canGoBack()
+        ? navigation.goBack()
+        : router.replace({
+            pathname: '/h/[hostId]/files/[worktreeId]',
+            params: { hostId, worktreeId }
+          })
     void viewer.serve(openOnEntry, leave).catch((error: unknown) => {
       console.warn('[html-viewer] could not open the HTML file on entry', error)
     })
-  }, [client, navigation, openOnEntry, viewer])
+  }, [client, hostId, navigation, openOnEntry, router, state, viewer])
   return viewer.serve
 }
