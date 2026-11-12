@@ -2804,6 +2804,11 @@
       "showSource": "Kaynağı göster",
       "cut": "İlk {{rows}} satır ve {{columns}} sütun gösteriliyor. Geri kalanı için kaynağı açın."
     },
+    "htmlViewer": {
+      "page": "Sayfa",
+      "static": "Statik",
+      "source": "Kaynak"
+    },
     "filePreviewActions": {
       "openInSession": "Oturumda Aç",
       "saveFirst": "Önce değişikliklerinizi kaydedin"

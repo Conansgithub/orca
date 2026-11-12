@@ -2800,6 +2800,11 @@
       "showSource": "原始檔",
       "cut": "只顯示前 {{rows}} 列、{{columns}} 欄，其餘內容請看原始檔。"
     },
+    "htmlViewer": {
+      "page": "頁面",
+      "static": "靜態",
+      "source": "原始碼"
+    },
     "filePreviewActions": {
       "openInSession": "在工作階段中開啟",
       "saveFirst": "請先儲存變更"

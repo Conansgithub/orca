@@ -40,7 +40,7 @@ import { useMobileNativeChatFileSearch } from '../../session/native-chat/compose
 import { useRefreshHint } from '../../query/refresh-hint'
 import { useRouteCapability } from '../../worktree/execution-hosts/use-route-capability'
 import { MOBILE_FILE_CONTENT_SEARCH_RUNTIME_CAPABILITY } from '../../../../src/shared/file-search/mobile-file-content-search'
-import { navigateToMobileFilePreview } from '../preview/mobile-file-preview-navigation'
+import { useMobileFileExplorerPreviewFile } from './use-mobile-file-explorer-preview-file'
 import {
   MobileLoadErrorState,
   MobileNoMatchState,
@@ -278,23 +278,14 @@ export function MobileFileExplorerPanel(props: {
     [connState, forceReconnect, hostId, refreshDirectory]
   )
 
-  const previewFile = useCallback(
-    (relativePath: string, displayName: string, at?: { line: number; column: number }) => {
-      navigateToMobileFilePreview(
-        router,
-        {
-          hostId,
-          worktreeId,
-          relativePath,
-          name: displayName,
-          worktreeName: name,
-          ...(at ? { line: String(at.line), column: String(at.column) } : {})
-        },
-        { embedded, onRequestClose }
-      )
-    },
-    [embedded, hostId, name, onRequestClose, router, worktreeId]
-  )
+  const previewFile = useMobileFileExplorerPreviewFile({
+    router,
+    hostId,
+    worktreeId,
+    worktreeName: name,
+    embedded,
+    onRequestClose
+  })
   const { openRowActions, rootMenuButton, newEntry, overlays } = useMobileFileExplorerActions({
     hostId,
     client,

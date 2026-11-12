@@ -2874,6 +2874,11 @@
       "showSource": "Afficher la source",
       "cut": "Affichage des {{rows}} premières lignes et {{columns}} premières colonnes. Ouvrez la source pour le reste."
     },
+    "htmlViewer": {
+      "page": "Page",
+      "static": "Statique",
+      "source": "Source"
+    },
     "filePreviewActions": {
       "openInSession": "Ouvrir dans une session",
       "saveFirst": "Enregistrez d'abord vos modifications"

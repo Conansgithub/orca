@@ -2800,6 +2800,11 @@
       "showSource": "ソースを表示",
       "cut": "最初の {{rows}} 行・{{columns}} 列のみ表示しています。残りはソースで確認してください。"
     },
+    "htmlViewer": {
+      "page": "ページ",
+      "static": "静的",
+      "source": "ソース"
+    },
     "filePreviewActions": {
       "openInSession": "セッションで開く",
       "saveFirst": "先に変更を保存してください"

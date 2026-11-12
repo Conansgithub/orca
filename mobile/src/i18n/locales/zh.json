@@ -2800,6 +2800,11 @@
       "showSource": "源文件",
       "cut": "只显示前 {{rows}} 行、{{columns}} 列，其余内容请看源文件。"
     },
+    "htmlViewer": {
+      "page": "页面",
+      "static": "静态",
+      "source": "源码"
+    },
     "filePreviewActions": {
       "openInSession": "在会话中打开",
       "saveFirst": "请先保存更改"

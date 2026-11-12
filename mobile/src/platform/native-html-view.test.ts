@@ -55,6 +55,19 @@ describe('native HTML viewer server (fork)', () => {
     })
   })
 
+  it('carries the close callback and a source reader to the viewer', async () => {
+    read.request.mockResolvedValue({ size: 10, isDirectory: false, mtime: 1 })
+    const onClose = vi.fn()
+    const viewer = createNativeHtmlViewer(
+      () => client,
+      () => true
+    )
+    await viewer.serve(params, onClose)
+    const page = shownHtmlPage()
+    expect(page).toMatchObject({ status: 'ready', onClose })
+    expect(page?.status === 'ready' && typeof page.readSource).toBe('function')
+  })
+
   it('shows the reason in the viewer instead of failing silently', async () => {
     read.request.mockRejectedValue(new Error('ENOENT: no such file'))
     const viewer = createNativeHtmlViewer(
