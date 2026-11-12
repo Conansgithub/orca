@@ -12,7 +12,9 @@ import { filePreviewStylesSheet } from './mobile-file-preview-styles'
 import { MobilePanZoomImage } from '../media/presentation/MobilePanZoomImage'
 import { MobileHtmlPreview, type MobileHtmlPreviewProps } from './documents/MobileHtmlPreview'
 import { useHtmlOpener } from '../../platform/html-opener'
-import { useEffect } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
+import { useFileUrlGetter } from '../../platform/file-url-getter'
+import { classifyMobileArtifact } from './mobile-artifact-kind'
 import { MobileSvgPreview } from './documents/MobileSvgPreview'
 import {
   MobileLoadErrorState,
@@ -74,7 +76,18 @@ export function MobileFilePreviewBody({
     return <MobileOfflineState onReconnect={options.onRetry} />
   }
   if (preview.status === 'error') {
-    return <MobileLoadErrorState error={preview.message} onRetry={options.onRetry} />
+    const failed = <MobileLoadErrorState error={preview.message} onRetry={options.onRetry} />
+    // Fork (Conansgithub/orca): images past the RPC preview cap load from the shell's loopback server.
+    return options.worktreeId && classifyMobileArtifact(options.relativePath) === 'image' ? (
+      <ServedImagePreview
+        worktreeId={options.worktreeId}
+        relativePath={options.relativePath}
+        title={options.title}
+        fallback={failed}
+      />
+    ) : (
+      failed
+    )
   }
   if (preview.status === 'empty') {
     return options.editable ? (
@@ -206,6 +219,51 @@ function EditablePreviewSource(options: {
       lineColumn={options.lineColumn}
       onDraftChange={options.onDraftChange}
     />
+  )
+}
+
+function ServedImagePreview(props: {
+  worktreeId: string
+  relativePath: string
+  title: string
+  fallback: ReactElement
+}) {
+  const t = useMobileTranslation()
+  const getFileUrl = useFileUrlGetter()
+  const [uri, setUri] = useState<string | null | 'failed'>(null)
+  useEffect(() => {
+    let current = true
+    if (!getFileUrl) {
+      setUri('failed')
+      return
+    }
+    getFileUrl({ worktreeId: props.worktreeId, relativePath: props.relativePath })
+      .then((url) => current && setUri(url))
+      .catch(() => current && setUri('failed'))
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.worktreeId, props.relativePath])
+  if (uri === 'failed') {
+    return props.fallback
+  }
+  if (uri === null) {
+    return (
+      <MobileStateView
+        loading
+        title={t('files.filePreviewBody.loadingImage', 'Loading image...')}
+      />
+    )
+  }
+  return (
+    <View style={styles.imageContainer}>
+      <MobilePanZoomImage
+        uri={uri}
+        onError={() => setUri('failed')}
+        label={t('files.filePreviewBody.imageLabel', '{{title}} image', { title: props.title })}
+      />
+    </View>
   )
 }
 

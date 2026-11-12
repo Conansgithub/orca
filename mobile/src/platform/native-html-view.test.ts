@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('expo-router', () => ({}))
 vi.mock('../transport/connection/host-client-hooks', () => ({}))
 const read = vi.hoisted(() => ({ request: vi.fn(), interpret: vi.fn() }))
-vi.mock('../files/mobile-file-preview-operations', () => ({ filePreviewTextRead: read }))
+vi.mock('../files/mobile-file-media-download', () => ({ statRead: read }))
+const serverUrl = vi.hoisted(() => vi.fn())
+vi.mock('./file-server/file-server', () => ({ fileServerUrl: serverUrl }))
 
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import {
@@ -22,7 +24,10 @@ describe('native HTML viewer server (fork)', () => {
   beforeEach(() => {
     screens = []
     setHtmlPagePresenter((page) => screens.push(page))
-    read.interpret.mockImplementation((value: unknown) => ({ accepted: true, value }))
+    read.interpret.mockImplementation((value: unknown) => value)
+    serverUrl.mockResolvedValue(
+      `http://${'ab'.repeat(16)}.localhost:4000/research/plan.packed.html`
+    )
   })
   afterEach(() => setHtmlPagePresenter(null))
 
@@ -37,25 +42,26 @@ describe('native HTML viewer server (fork)', () => {
     const first = viewer.serve(params)
     expect(shownHtmlPage()?.status).toBe('loading')
     await viewer.serve(params)
-    answer({ content: '<p>ok</p>', truncated: false })
+    answer({ size: 690 * 1024, isDirectory: false, mtime: 1 })
     await first
 
     expect(read.request).toHaveBeenCalledTimes(1)
     expect(screens.map((page) => page?.status)).toEqual(['loading', 'ready'])
+    // No size cap any more: the viewer streams the file from the loopback server.
     expect(shownHtmlPage()).toMatchObject({
       status: 'ready',
-      html: '<p>ok</p>',
+      uri: expect.stringMatching(/\.localhost:4000\/research\/plan\.packed\.html$/),
       title: 'plan.packed.html'
     })
   })
 
   it('shows the reason in the viewer instead of failing silently', async () => {
-    read.request.mockResolvedValue({ content: '', truncated: true })
+    read.request.mockRejectedValue(new Error('ENOENT: no such file'))
     const viewer = createNativeHtmlViewer(
       () => client,
       () => true
     )
-    await expect(viewer.serve(params)).rejects.toThrow(/larger than the desktop sends/)
+    await expect(viewer.serve(params)).rejects.toThrow(/no such file/)
     expect(shownHtmlPage()).toMatchObject({ status: 'error' })
   })
 
@@ -68,7 +74,7 @@ describe('native HTML viewer server (fork)', () => {
     )
     const closedEarly = viewer.serve(params)
     presentHtmlPage(null)
-    answer({ content: '<p>late</p>', truncated: false })
+    answer({ size: 10, isDirectory: false, mtime: 1 })
     await closedEarly
     expect(shownHtmlPage()).toBeNull()
 

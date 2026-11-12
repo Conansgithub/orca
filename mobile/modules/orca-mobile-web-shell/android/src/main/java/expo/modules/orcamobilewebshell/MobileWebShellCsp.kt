@@ -11,14 +11,16 @@ internal val MOBILE_WEB_SHELL_CSP = listOf(
   // Scheme matching constrains destination, not provenance/MIME/body: any image URL is allowed.
   // Image/SVG fetches cannot execute script; script/connect/object policies remain strict. HTTPS images
   // can reveal a document was opened, so Referrer-Policy hides session identity. Exclude mutable cleartext http:.
-  "img-src 'self' data: blob: https:",
+  // Fork (Conansgithub/orca): the app's own loopback file server (per-file token origins) serves large images.
+  "img-src 'self' data: blob: https: http://*.localhost:*",
   // Terminal fonts use bundled same-origin assets or embedded data URLs.
   "font-src 'self' data:",
   // fetch/XHR can read only this generation’s manifest-mapped directory, including bootstrap’s manifest.json.
   // The document-start blocker covers WebSocket and service-worker APIs that native cannot intercept.
   "connect-src 'self'",
   // Media previews play bytes downloaded through authenticated RPC, never a network URL.
-  "media-src blob:",
+  // Fork (Conansgithub/orca): or stream from the app's loopback file server, which reads over the same RPC.
+  "media-src blob: http://*.localhost:*",
   "object-src 'none'",
   // Admits the chat visual frame; the shell document refuses framing and nothing else served is a page.
   "frame-src 'self'",

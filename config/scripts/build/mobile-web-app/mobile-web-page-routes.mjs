@@ -67,6 +67,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.document.view',
       'native.file.share',
       'native.html.view',
+      'native.file.url',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -81,6 +82,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.document.view',
       'native.file.share',
       'native.html.view',
+      'native.file.url',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -195,6 +197,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.document.view',
       'native.file.share',
       'native.html.view',
+      'native.file.url',
       'native.image.act',
       'native.speech.act',
       'native.a11y.announce',

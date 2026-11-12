@@ -2,12 +2,9 @@
 /** `key` names the file; the viewer opens on `loading` at once, so a slow read never shows the in-page preview. */
 export type HtmlPage = { key: string; title: string } & (
   | { status: 'loading' }
-  | { status: 'ready'; html: string }
+  | { status: 'ready'; uri: string }
   | { status: 'error'; message: string }
 )
-
-// Relative URLs resolve here and fail harmlessly; the file's own folder lives on the desktop.
-export const NATIVE_HTML_BASE_URL = 'https://orca-file-preview.invalid/'
 
 let presenter: ((page: HtmlPage | null) => void) | null = null
 let shown: HtmlPage | null = null
@@ -38,7 +35,11 @@ export function withMobileViewport(html: string): string {
   return head ? html.replace(head[0], head[0] + tag) : tag + html
 }
 
-/** Stay on the page for its own document and in-page anchors; everything else opens outside. */
-export function keepsHtmlNavigationInside(url: string): boolean {
-  return url.startsWith(NATIVE_HTML_BASE_URL) || /^(about|data|blob|javascript):/i.test(url)
+/** Stay inside for the page's own origin (its files and anchors); everything else opens outside. */
+export function keepsHtmlNavigationInside(url: string, pageUri: string): boolean {
+  const origin = /^https?:\/\/[^/]+/i.exec(pageUri)?.[0]
+  return (
+    (origin !== undefined && (url === origin || url.startsWith(`${origin}/`))) ||
+    /^(about|data|blob|javascript):/i.test(url)
+  )
 }

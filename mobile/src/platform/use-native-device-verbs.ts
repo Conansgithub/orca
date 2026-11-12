@@ -29,6 +29,7 @@ export type NativeDeviceVerb = Exclude<
   | 'native.storage.read'
   | BridgeHostFileVerb
   | 'native.html.view'
+  | 'native.file.url'
   | 'native.image.act'
   | typeof BRIDGE_STORE_VERB
 >
