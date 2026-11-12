@@ -31,6 +31,7 @@ import { MobileLoadErrorState } from '../../components/feedback/MobileStateView'
 import { translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../theme/themed-styles'
+import { useFileUrlGetter } from '../../platform/file-url-getter'
 
 const MOBILE_LARGE_IMAGE_MAX_BYTES = 25 * 1024 * 1024
 
@@ -81,6 +82,7 @@ function MediaDownload({ media, client, title, refreshTerminalArtifactSource }: 
   const mediaKey = mobileFileMediaIdentityKey(media)
   const [state, setState] = useState<State>({ bytes: 0, total: 0 })
   const [attempt, setAttempt] = useState(0)
+  const getFileUrl = useFileUrlGetter()
   useEffect(() => {
     const controller = new AbortController()
     let sink: MobileMediaSink | null = null
@@ -89,6 +91,22 @@ function MediaDownload({ media, client, title, refreshTerminalArtifactSource }: 
       void (async () => {
         try {
           const activeMedia = mediaRef.current
+          if (activeMedia.source !== 'terminalArtifact') {
+            // Fork (Conansgithub/orca): stream from the shell's loopback server; download whole only without it.
+            const streamed = await getFileUrl?.({
+              worktreeId: activeMedia.worktreeId,
+              relativePath: activeMedia.relativePath
+            }).catch((error: unknown) => {
+              console.warn('[files] media stream URL failed; downloading instead', error)
+              return null
+            })
+            if (streamed) {
+              if (!controller.signal.aborted) {
+                setState({ uri: streamed })
+              }
+              return
+            }
+          }
           sink = createMobileMediaSink(mediaPath, mimeType)
           const header: Uint8Array[] = []
           let headerBytes = 0
@@ -159,6 +177,8 @@ function MediaDownload({ media, client, title, refreshTerminalArtifactSource }: 
       controller.abort()
       sink?.dispose()
     }
+    // getFileUrl is recreated with the verbs object; a new one must not restart a playing stream.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, mediaKey, mediaPath, mimeType, isImage, attempt])
   if (!client) {
     return (

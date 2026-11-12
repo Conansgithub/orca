@@ -26,7 +26,7 @@ const mediaChunkSchema = z.looseObject({
   eof: z.boolean()
 })
 
-const statRead = bindDeferredRpcOperation(
+export const statRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'files.media-preview-stat',
     method: 'files.stat',
@@ -35,7 +35,7 @@ const statRead = bindDeferredRpcOperation(
     read: rpcResultVariant('media-file-stat', mediaStatSchema)
   })
 )
-const chunkRead = bindDeferredRpcOperation(
+export const chunkRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'files.media-preview-chunk',
     method: 'files.readChunk',

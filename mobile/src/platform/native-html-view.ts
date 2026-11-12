@@ -1,5 +1,5 @@
-// Fork (Conansgithub/orca): serve `native.html.view` — read an HTML file from the desktop and hand it to
-// NativeHtmlViewerHost, a full-screen WebView with scripts and network, so pages render as on the desktop.
+// Fork (Conansgithub/orca): serve `native.html.view` — open an HTML file in NativeHtmlViewerHost, a full-screen
+// WebView that loads it from the loopback file server, so its styles, scripts and images load as on the desktop.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFocusEffect, useNavigation } from 'expo-router'
 import { getRuntimePathBasename } from '../../../src/shared/cross-platform-path'
@@ -7,12 +7,12 @@ import {
   htmlViewParamsSchema,
   type BridgeHtmlOpenParams
 } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
-import { BridgeNativeVerbRefusedError } from '../mobile-web-shell/bridge-host-errors'
-import { filePreviewTextRead } from '../files/mobile-file-preview-operations'
+import { statRead } from '../files/mobile-file-media-download'
 import { scopeRpcClientToExecutionHost } from '../worktree/execution-host-scoped-rpc-client'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { presentHtmlPage, shownHtmlPage } from './native-html-page'
+import { fileServerUrl } from './file-server/file-server'
 
 export function createNativeHtmlViewer(
   readClient: () => RpcClient | null,
@@ -42,22 +42,26 @@ export function createNativeHtmlViewer(
       // Closed by the user, replaced by a newer open, or the screen went away: leave the viewer alone.
       const stillMine = () => mine === generation && shownHtmlPage()?.key === key
       try {
-        const response = await filePreviewTextRead.request(
-          executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client,
-          { worktree: `id:${worktreeId}`, relativePath }
-        )
-        const outcome = filePreviewTextRead.interpret(response)
-        if (!outcome.accepted) {
-          throw new Error('Unable to read this HTML file')
-        }
-        if (outcome.value.truncated) {
-          throw new BridgeNativeVerbRefusedError(
-            'native_html_too_large',
-            'This HTML file is larger than the desktop sends to phones'
+        // Stat first: a missing file gets a message instead of an empty page.
+        const stat = statRead.interpret(
+          await statRead.request(
+            executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client,
+            { worktree: `id:${worktreeId}`, relativePath },
+            { failWhenDisconnected: true, timeoutMs: 30_000 }
           )
+        )
+        if (stat.isDirectory) {
+          throw new Error('This is a folder, not an HTML file')
+        }
+        const uri = await fileServerUrl(
+          { readClient, worktreeId, ...(executionHost ? { executionHost } : {}) },
+          relativePath
+        )
+        if (!uri) {
+          throw new Error('This app build cannot serve files to the viewer')
         }
         if (stillMine()) {
-          presentHtmlPage({ key, title, status: 'ready', html: outcome.value.content })
+          presentHtmlPage({ key, title, status: 'ready', uri })
         }
         return {}
       } catch (error) {

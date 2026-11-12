@@ -8,10 +8,8 @@ import { X } from 'lucide-react-native'
 import { colors, spacing } from '../theme/mobile-theme'
 import {
   keepsHtmlNavigationInside,
-  NATIVE_HTML_BASE_URL,
   presentHtmlPage,
   setHtmlPagePresenter,
-  withMobileViewport,
   type HtmlPage
 } from './native-html-page'
 
@@ -21,20 +19,19 @@ export function NativeHtmlViewerHost() {
     setHtmlPagePresenter(setPage)
     return () => setHtmlPagePresenter(null)
   }, [])
-  const html = page?.status === 'ready' ? page.html : null
-  const source = useMemo(
-    () =>
-      html === null ? null : { html: withMobileViewport(html), baseUrl: NATIVE_HTML_BASE_URL },
-    [html]
-  )
+  const uri = page?.status === 'ready' ? page.uri : null
+  const source = useMemo(() => (uri === null ? null : { uri }), [uri])
   const close = useCallback(() => presentHtmlPage(null), [])
-  const onNavigate = useCallback((request: WebViewNavigation) => {
-    if (keepsHtmlNavigationInside(request.url)) {
-      return true
-    }
-    void Linking.openURL(request.url).catch(() => {})
-    return false
-  }, [])
+  const onNavigate = useCallback(
+    (request: WebViewNavigation) => {
+      if (uri !== null && keepsHtmlNavigationInside(request.url, uri)) {
+        return true
+      }
+      void Linking.openURL(request.url).catch(() => {})
+      return false
+    },
+    [uri]
+  )
   if (!page) {
     return null
   }
@@ -79,6 +76,13 @@ export function NativeHtmlViewerHost() {
             allowsFullscreenVideo
             setSupportMultipleWindows={false}
             onShouldStartLoadWithRequest={onNavigate}
+            startInLoadingState
+            renderLoading={() => (
+              <ActivityIndicator
+                style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+                color={colors.textPrimary}
+              />
+            )}
           />
         )}
       </SafeAreaView>

@@ -1,4 +1,4 @@
-// Fork (Conansgithub/orca): the phone-side file verbs (full HTML viewer), served ahead of the shell's device verbs.
+// Fork (Conansgithub/orca): the phone-side file verbs (full HTML viewer, loopback file URL), served ahead of the shell's device verbs.
 // The preview route provides the HTML file to open on entry.
 import { createContext, useContext, useMemo } from 'react'
 import { parseExecutionHostId } from '../../../src/shared/execution-host/execution-host'
@@ -6,8 +6,9 @@ import type { MobileFilePreviewRouteParams } from '../files/preview/mobile-file-
 import type { BridgeHtmlOpenParams } from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import { useNativeDeviceVerbs, type NativeDeviceVerb } from './use-native-device-verbs'
 import { useNativeHtmlViewer } from './native-html-view'
+import { useNativeFileUrls } from './native-file-url'
 
-type NativeFileVerb = 'native.html.view'
+type NativeFileVerb = 'native.html.view' | 'native.file.url'
 
 export const HtmlOpenOnEntryContext = createContext<BridgeHtmlOpenParams | undefined>(undefined)
 
@@ -40,6 +41,11 @@ export function useNativeFileVerbs(
   const serveDeviceVerb = useNativeDeviceVerbs(sessionId, hostId, reportsSkippedMedia)
   const openHtmlOnEntry = useContext(HtmlOpenOnEntryContext)
   const serveHtmlView = useNativeHtmlViewer(hostId, openHtmlOnEntry)
+  const serveFileUrl = useNativeFileUrls(hostId)
   return (verb, params) =>
-    verb === 'native.html.view' ? serveHtmlView(params) : serveDeviceVerb(verb, params)
+    verb === 'native.html.view'
+      ? serveHtmlView(params)
+      : verb === 'native.file.url'
+        ? serveFileUrl(params)
+        : serveDeviceVerb(verb, params)
 }
