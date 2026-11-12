@@ -30,6 +30,7 @@ import {
   type ExplorerTarget
 } from './mobile-file-explorer-mutations'
 import { useMobileFileExplorerShare } from './use-mobile-file-explorer-share'
+import { desktopFileActions } from './mobile-file-explorer-desktop-file-actions'
 
 type CreateKind = 'file' | 'folder'
 
@@ -182,6 +183,7 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
               }
             : null
         }
+        desktop={client ? { client, worktreeId: target.worktree } : null}
         onOpen={open}
         onDuplicate={duplicate}
         onUpload={writes.upload}
@@ -285,6 +287,7 @@ function RowActionsMenu({
   canMutate,
   blockedOffline,
   share,
+  desktop,
   onOpen,
   onDuplicate,
   onUpload,
@@ -295,6 +298,7 @@ function RowActionsMenu({
   blockedOffline: boolean
   /** Null for folders and on shells that can't share. */
   share: { loading: boolean; onPress: () => void } | null
+  desktop: { client: RpcClient; worktreeId: string } | null
   onOpen: (view: SheetView) => void
   onDuplicate: (node: TreeNode) => void
   onUpload: ((parent: string) => void) | null
@@ -382,6 +386,7 @@ function RowActionsMenu({
           }
         ]
       : []),
+    ...(desktop && !isDirectory ? desktopFileActions(node, desktop, t, clipboard, onClose) : []),
     ...writes,
     copyAction('copyName', t('files.fileExplorerRowActions.copyName', 'Copy name'), node.name),
     copyAction(

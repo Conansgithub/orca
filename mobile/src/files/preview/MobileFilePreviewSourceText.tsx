@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import {
+  ActivityIndicator,
   Platform,
+  Pressable,
   Text,
   View,
   VirtualizedList,
@@ -29,9 +31,11 @@ import {
 import { filePreviewStylesSheet } from './mobile-file-preview-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
-import { useThemedStyles } from '../../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 type PreviewLine = MobileHighlightedDiffLine<MobileDiffLine>
+type FullRead = { text: string } | 'loading' | { error: string }
 
 const NO_NOTES: readonly never[] = []
 const NO_STALE: ReadonlySet<string> = new Set()
@@ -48,25 +52,43 @@ export function MobileFilePreviewSourceText({
   content,
   truncated,
   byteLength,
-  initialLine
+  initialLine,
+  loadFull
 }: {
   relativePath: string
   content: string
   truncated?: boolean
   byteLength?: number
   initialLine?: number
+  /** Fork: read past the preview cap; offered under the truncation note. */
+  loadFull?: () => Promise<string>
 }) {
   const styles = useThemedStyles(filePreviewStylesSheet)
+  const sourceStyles = useThemedStyles(sourceStylesSheet)
+  const colors = useMobileColors()
   const insets = useSafeAreaInsets()
+  // Fork (Conansgithub/orca): a wrap switch and a full read past the preview cap.
+  const [wrap, setWrap] = useState(true)
+  // Held with the file it was read for, so another file starts from its preview without an effect.
+  const [fullRead, setFullRead] = useState<{
+    content: string
+    relativePath: string
+    read: FullRead
+  }>()
+  const full =
+    fullRead?.content === content && fullRead.relativePath === relativePath ? fullRead.read : null
+  const setFull = (read: FullRead) => setFullRead({ content, relativePath, read })
+  const fullText = full !== null && typeof full === 'object' && 'text' in full ? full.text : null
+  const shownTruncated = truncated && fullText === null
   const document = useMemo(
-    () => createMobileFilePreviewDocument(relativePath, content),
-    [content, relativePath]
+    () => createMobileFilePreviewDocument(relativePath, fullText ?? content),
+    [content, fullText, relativePath]
   )
   const [charWidth, setCharWidth] = useState(0)
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const numberWidth = mobileDiffReviewNumberWidth(String(document.lineCount).length, charWidth)
   const rowFrame: ViewStyle =
-    Platform.OS === 'web' && charWidth > 0
+    !wrap && Platform.OS === 'web' && charWidth > 0
       ? {
           width: Math.max(
             viewport.width,
@@ -93,6 +115,15 @@ export function MobileFilePreviewSourceText({
       return
     }
     revealedRef.current = revealKey
+    if (wrap) {
+      // Wrapped rows have no fixed height, so let the list find the line.
+      if (target) {
+        listRef.current?.scrollToIndex({ index: target - 1, viewPosition: 1 / 3, animated: false })
+      } else {
+        listRef.current?.scrollToEnd({ animated: false })
+      }
+      return
+    }
     const listEnd = LIST_TOP + document.lineCount * MOBILE_FILE_PREVIEW_LINE_HEIGHT + bottomPadding
     listRef.current?.scrollToOffset({
       offset: target
@@ -102,14 +133,50 @@ export function MobileFilePreviewSourceText({
     })
   }
 
+  const startLoadFull = () => {
+    if (!loadFull) {
+      return
+    }
+    setFull('loading')
+    loadFull().then(
+      (text) => setFull({ text }),
+      (error: unknown) => setFull({ error: error instanceof Error ? error.message : String(error) })
+    )
+  }
+
   return (
     <View style={styles.scroll}>
-      {truncated ? (
+      {shownTruncated ? (
         <MobileFilePreviewTruncatedNote byteLength={byteLength ?? content.length} bar />
       ) : null}
+      <View style={sourceStyles.bar}>
+        {shownTruncated && loadFull && full === null ? (
+          <Pressable onPress={startLoadFull} accessibilityRole="button">
+            <Text style={sourceStyles.action}>
+              {t('files.filePreviewSourceText.loadFull', 'Load the full file')}
+            </Text>
+          </Pressable>
+        ) : null}
+        {full === 'loading' ? <ActivityIndicator color={colors.textSecondary} /> : null}
+        {full !== null && typeof full === 'object' && 'error' in full ? (
+          <Text style={sourceStyles.barText}>{full.error}</Text>
+        ) : null}
+        <Pressable
+          onPress={() => setWrap(!wrap)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: wrap }}
+          style={sourceStyles.wrapToggle}
+        >
+          <Text style={sourceStyles.barText}>
+            {wrap
+              ? t('files.filePreviewSourceText.wrapOn', 'Wrap: on')
+              : t('files.filePreviewSourceText.wrapOff', 'Wrap: off')}
+          </Text>
+        </Pressable>
+      </View>
       {pastEnd ? (
         <Text style={styles.truncatedBar}>
-          {truncated
+          {shownTruncated
             ? t(
                 'files.filePreviewSourceText.lineNotLoaded',
                 "Line {{line}} isn't in the loaded part. Showing the end.",
@@ -133,11 +200,18 @@ export function MobileFilePreviewSourceText({
         style={styles.scroll}
         contentContainerStyle={[styles.codeListContent, { paddingBottom: bottomPadding }]}
         keyExtractor={(line: PreviewLine) => String(line.newLineNumber)}
-        getItemLayout={(_data, index) => ({
-          length: MOBILE_FILE_PREVIEW_LINE_HEIGHT,
-          offset: LIST_TOP + index * MOBILE_FILE_PREVIEW_LINE_HEIGHT,
-          index
-        })}
+        getItemLayout={
+          wrap
+            ? undefined
+            : (_data, index) => ({
+                length: MOBILE_FILE_PREVIEW_LINE_HEIGHT,
+                offset: LIST_TOP + index * MOBILE_FILE_PREVIEW_LINE_HEIGHT,
+                index
+              })
+        }
+        onScrollToIndexFailed={({ index }) =>
+          setTimeout(() => listRef.current?.scrollToIndex({ index, animated: false }), 60)
+        }
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout
           setViewport({ width, height })
@@ -153,6 +227,7 @@ export function MobileFilePreviewSourceText({
               selected={line.newLineNumber === target}
               onEditNote={noop}
               variant="file"
+              wrap={wrap}
             />
           </View>
         )}
@@ -160,6 +235,19 @@ export function MobileFilePreviewSourceText({
     </View>
   )
 }
+
+const sourceStylesSheet = themedStyleSheet((colors) => ({
+  bar: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs
+  },
+  wrapToggle: { marginLeft: 'auto' as const, paddingVertical: 4 },
+  barText: { color: colors.textSecondary, fontSize: 12 },
+  action: { color: colors.accentBlue, fontSize: 13 }
+}))
 
 export function MobileFilePreviewTruncatedNote({
   byteLength,

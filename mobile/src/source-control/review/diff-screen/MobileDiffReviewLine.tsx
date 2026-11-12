@@ -28,6 +28,8 @@ type Props = {
   onEditNote: (comment: DiffComment) => void
   /** 'file' draws a whole file's line: no +/− cell, and its code can be selected. */
   variant?: 'diff' | 'file'
+  /** Fork (Conansgithub/orca): wrap long lines instead of scrolling the file sideways. */
+  wrap?: boolean
 }
 
 function accessibilityLabelForLine(
@@ -69,7 +71,8 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
   numberWidth,
   onSelectLine,
   onEditNote,
-  variant = 'diff'
+  variant = 'diff',
+  wrap = false
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -135,7 +138,10 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
             : accessibilityLabelForLine(line, t, variant)
         }
       >
-        <Text style={styles.codeText} selectable={variant === 'file'}>
+        <Text
+          style={[styles.codeText, wrap && styles.wrappedCodeText]}
+          selectable={variant === 'file'}
+        >
           <MobileSyntaxSegments segments={line.segments} />
         </Text>
       </Pressable>
@@ -306,6 +312,11 @@ const stylesSheet = themedStyleSheet((colors) => ({
     ...(Platform.OS === 'web' ? { whiteSpace: 'pre' as const } : {}),
     ...type.codeDense,
     color: colors.textPrimary
+  },
+  // Fork: wrapped rows break long lines rather than scroll the file sideways.
+  wrappedCodeText: {
+    ...(Platform.OS === 'web' ? { whiteSpace: 'pre-wrap' as const } : {}),
+    flexShrink: 1
   },
   probe: {
     position: 'absolute',
