@@ -2662,7 +2662,9 @@
       "shareHostOutdated": "Dosya paylaşmak için bu çalışma alanının çalıştığı yerde Orca’yı güncelleyin",
       "uploadHere": "Buraya yükle",
       "uploadFiles": "Dosya yükle",
-      "noFreeCopyName": "{{name}} kopyası için boş ad yok"
+      "noFreeCopyName": "{{name}} kopyası için boş ad yok",
+      "openOnDesktop": "Masaüstünde aç",
+      "copyContents": "İçeriği kopyala"
     },
     "fileExplorerUpload": {
       "waiting": "Bekliyor",
@@ -2711,7 +2713,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "Boş dosya",
-      "imageLabel": "{{title}} görseli"
+      "imageLabel": "{{title}} görseli",
+      "loadingImage": "Görsel yükleniyor..."
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} düzenleyicisi"
@@ -2759,6 +2762,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "Önizleme kısaltıldı. Dosya boyutu: {{size}}.",
+      "wrapOn": "Satır kaydırma: açık",
+      "wrapOff": "Satır kaydırma: kapalı",
+      "loadFull": "Dosyanın tamamını yükle",
       "lineNotLoaded": "{{line}}. satır yüklenen bölümde değil. Son kısım gösteriliyor.",
       "linePastEnd": "{{line}}. satır dosyanın sonundan sonra. Son kısım gösteriliyor."
     },
@@ -2792,6 +2798,11 @@
       "discard": "Vazgeç",
       "restore": "Geri yükle",
       "unsavedFrom": "Kaydedilmemiş düzenlemeler ({{time}})"
+    },
+    "delimitedTable": {
+      "showTable": "Tablo olarak göster",
+      "showSource": "Kaynağı göster",
+      "cut": "İlk {{rows}} satır ve {{columns}} sütun gösteriliyor. Geri kalanı için kaynağı açın."
     },
     "filePreviewActions": {
       "openInSession": "Oturumda Aç",

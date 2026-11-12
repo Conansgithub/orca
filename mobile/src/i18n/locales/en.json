@@ -2651,7 +2651,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "Empty file",
-      "imageLabel": "{{title}} image"
+      "imageLabel": "{{title}} image",
+      "loadingImage": "Loading image..."
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} editor"
@@ -2690,6 +2691,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "Preview truncated. File size: {{size}}.",
+      "wrapOn": "Wrap: on",
+      "wrapOff": "Wrap: off",
+      "loadFull": "Load the full file",
       "lineNotLoaded": "Line {{line}} isn't in the loaded part. Showing the end.",
       "linePastEnd": "Line {{line}} is past the end of the file. Showing the end."
     },
@@ -2755,7 +2759,9 @@
       "shareHostOutdated": "Update Orca where this workspace runs to share files",
       "uploadHere": "Upload here",
       "uploadFiles": "Upload files",
-      "noFreeCopyName": "No free name for a copy of {{name}}"
+      "noFreeCopyName": "No free name for a copy of {{name}}",
+      "openOnDesktop": "Open on Desktop",
+      "copyContents": "Copy Contents"
     },
     "fileExplorerUpload": {
       "waiting": "Waiting",
@@ -2818,6 +2824,11 @@
     "mediaPreview": {
       "noPlayableMedia": "This file has no playable media",
       "tooLarge": "Files larger than {{max}} MB cannot be previewed on mobile"
+    },
+    "delimitedTable": {
+      "showTable": "Show as table",
+      "showSource": "Show source",
+      "cut": "Showing the first {{rows}} rows and {{columns}} columns. Open the source for the rest."
     }
   },
   "session": {

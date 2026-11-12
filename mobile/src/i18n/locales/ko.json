@@ -2658,7 +2658,9 @@
       "shareHostOutdated": "파일을 공유하려면 이 워크스페이스가 실행되는 곳의 Orca를 업데이트하세요",
       "uploadHere": "여기에 업로드",
       "uploadFiles": "파일 업로드",
-      "noFreeCopyName": "{{name}} 사본에 쓸 수 있는 이름이 없습니다"
+      "noFreeCopyName": "{{name}} 사본에 쓸 수 있는 이름이 없습니다",
+      "openOnDesktop": "데스크톱에서 열기",
+      "copyContents": "내용 복사"
     },
     "fileExplorerUpload": {
       "waiting": "대기 중",
@@ -2707,7 +2709,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "빈 파일",
-      "imageLabel": "{{title}} 이미지"
+      "imageLabel": "{{title}} 이미지",
+      "loadingImage": "이미지 불러오는 중…"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} 편집기"
@@ -2755,6 +2758,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "미리보기가 일부만 표시됩니다. 파일 크기: {{size}}.",
+      "wrapOn": "줄 바꿈: 켬",
+      "wrapOff": "줄 바꿈: 끔",
+      "loadFull": "전체 파일 불러오기",
       "lineNotLoaded": "{{line}}번째 줄은 불러온 부분에 없습니다. 끝부분을 표시합니다.",
       "linePastEnd": "{{line}}번째 줄은 파일 끝을 넘어갑니다. 끝부분을 표시합니다."
     },
@@ -2788,6 +2794,11 @@
       "discard": "버리기",
       "restore": "복원",
       "unsavedFrom": "{{time}}의 저장되지 않은 편집"
+    },
+    "delimitedTable": {
+      "showTable": "표로 보기",
+      "showSource": "소스 보기",
+      "cut": "처음 {{rows}}개 행과 {{columns}}개 열만 표시합니다. 나머지는 소스에서 확인하세요."
     },
     "filePreviewActions": {
       "openInSession": "세션에서 열기",

@@ -2729,7 +2729,9 @@
       "shareHostOutdated": "Mettez à jour Orca là où ce workspace s’exécute pour partager des fichiers",
       "uploadHere": "Importer ici",
       "uploadFiles": "Importer des fichiers",
-      "noFreeCopyName": "Aucun nom libre pour une copie de {{name}}"
+      "noFreeCopyName": "Aucun nom libre pour une copie de {{name}}",
+      "openOnDesktop": "Ouvrir sur l’ordinateur",
+      "copyContents": "Copier le contenu"
     },
     "fileExplorerUpload": {
       "waiting": "En attente",
@@ -2781,7 +2783,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "Fichier vide",
-      "imageLabel": "Image {{title}}"
+      "imageLabel": "Image {{title}}",
+      "loadingImage": "Chargement de l’image…"
     },
     "filePreviewEditableSource": {
       "editorLabel": "Éditeur de {{title}}"
@@ -2829,6 +2832,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "Aperçu tronqué. Taille du fichier : {{size}}.",
+      "wrapOn": "Retour à la ligne : activé",
+      "wrapOff": "Retour à la ligne : désactivé",
+      "loadFull": "Charger le fichier complet",
       "lineNotLoaded": "La ligne {{line}} ne fait pas partie de ce qui est chargé. Affichage de la fin.",
       "linePastEnd": "La ligne {{line}} est au-delà de la fin du fichier. Affichage de la fin."
     },
@@ -2862,6 +2868,11 @@
       "discard": "Abandonner",
       "restore": "Restaurer",
       "unsavedFrom": "Modifications non enregistrées de {{time}}"
+    },
+    "delimitedTable": {
+      "showTable": "Afficher en tableau",
+      "showSource": "Afficher la source",
+      "cut": "Affichage des {{rows}} premières lignes et {{columns}} premières colonnes. Ouvrez la source pour le reste."
     },
     "filePreviewActions": {
       "openInSession": "Ouvrir dans une session",
