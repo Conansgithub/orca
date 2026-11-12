@@ -5819,6 +5819,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "O terminal não foi inicializado - a visualização do terminal não sinalizou que está pronta"
+    },
+    "textView": {
+      "title": "Texto do terminal",
+      "copyAll": "Copiar tudo",
+      "close": "Fechar"
     }
   },
   "webShell": {

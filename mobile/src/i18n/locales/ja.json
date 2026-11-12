@@ -5650,6 +5650,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "ターミナルを初期化できませんでした。ターミナルビューから準備完了の通知がありません。"
+    },
+    "textView": {
+      "title": "ターミナルのテキスト",
+      "copyAll": "すべてコピー",
+      "close": "閉じる"
     }
   },
   "webShell": {

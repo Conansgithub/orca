@@ -96,6 +96,8 @@ export type TerminalDocumentState = {
   selMenu: HTMLElement | null
   btnCopy: HTMLElement | null
   btnSelAll: HTMLElement | null
+  /** Fork (Conansgithub/orca): absent in markup an older page planted. */
+  btnText: HTMLElement | null
   edgeScrollTimer: ReturnType<typeof setInterval> | null
   edgeScrollDir: number
   edgeScrollClientX: number
@@ -227,6 +229,7 @@ function createTerminalDocumentState(): TerminalDocumentState {
     selMenu: null,
     btnCopy: null,
     btnSelAll: null,
+    btnText: null,
     edgeScrollTimer: null,
     edgeScrollDir: 0,
     edgeScrollClientX: 0,

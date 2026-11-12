@@ -5648,6 +5648,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "終端機未能初始化：未收到終端機檢視的就緒訊號"
+    },
+    "textView": {
+      "title": "終端文字",
+      "copyAll": "全部複製",
+      "close": "關閉"
     }
   },
   "webShell": {
