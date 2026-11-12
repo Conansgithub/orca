@@ -16,6 +16,7 @@ import {
   WorktreeSelector
 } from '../../../../../shared/rpc-contract/filesystem/files-target-params'
 import { FILE_TERMINAL_ARTIFACT_METHODS } from './files-terminal-artifact-methods'
+import { FILE_PAGE_ASSET_METHODS } from './files-page-asset-methods'
 import {
   ChatImageRead,
   FilePathsExist,
@@ -223,6 +224,7 @@ export const FILE_METHODS = [
   ...FILE_MUTATION_METHODS,
   ...FILE_STAGED_SAVE_METHODS,
   ...FILE_SEARCH_METHODS,
+  ...FILE_PAGE_ASSET_METHODS,
   defineMethod({
     name: 'files.listAll',
     ...notShared('workspace'),

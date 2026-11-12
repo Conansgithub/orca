@@ -97,6 +97,8 @@ export const EXECUTION_HOST_METHODS = [
   'files.pathsExist',
   'files.read',
   'files.readChatImage',
+  // Fork (Conansgithub/orca): HTML page assets from allowlisted folders on the host.
+  'files.readPageAsset',
   'files.readChunk',
   'files.readDir',
   'files.readDocPreview',
