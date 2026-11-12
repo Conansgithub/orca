@@ -2531,7 +2531,9 @@
       "shareHostOutdated": "Aktualisiere Orca dort, wo dieser Arbeitsbereich läuft, um Dateien zu teilen",
       "uploadHere": "Hierher hochladen",
       "uploadFiles": "Dateien hochladen",
-      "noFreeCopyName": "Kein freier Name für eine Kopie von {{name}}"
+      "noFreeCopyName": "Kein freier Name für eine Kopie von {{name}}",
+      "openOnDesktop": "Auf dem Desktop öffnen",
+      "copyContents": "Inhalt kopieren"
     },
     "fileExplorerUpload": {
       "waiting": "Wartet",
@@ -2580,7 +2582,8 @@
     },
     "filePreviewBody": {
       "emptyFile": "Leere Datei",
-      "imageLabel": "Bild: {{title}}"
+      "imageLabel": "Bild: {{title}}",
+      "loadingImage": "Bild wird geladen …"
     },
     "filePreviewEditableSource": {
       "editorLabel": "Editor für {{title}}"
@@ -2628,6 +2631,9 @@
     },
     "filePreviewSourceText": {
       "truncatedNote": "Vorschau gekürzt. Dateigröße: {{size}}.",
+      "wrapOn": "Umbruch: an",
+      "wrapOff": "Umbruch: aus",
+      "loadFull": "Ganze Datei laden",
       "lineNotLoaded": "Zeile {{line}} ist nicht im geladenen Teil. Das Ende wird angezeigt.",
       "linePastEnd": "Zeile {{line}} liegt hinter dem Dateiende. Das Ende wird angezeigt."
     },
@@ -2661,6 +2667,11 @@
       "discard": "Verwerfen",
       "restore": "Wiederherstellen",
       "unsavedFrom": "Nicht gespeicherte Änderungen von {{time}}"
+    },
+    "delimitedTable": {
+      "showTable": "Als Tabelle",
+      "showSource": "Quelltext",
+      "cut": "Es werden die ersten {{rows}} Zeilen und {{columns}} Spalten angezeigt. Den Rest zeigt der Quelltext."
     },
     "filePreviewActions": {
       "openInSession": "In Sitzung öffnen",

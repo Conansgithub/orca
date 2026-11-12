@@ -15,6 +15,9 @@ import { useHtmlOpener } from '../../platform/html-opener'
 import { useEffect, useState, type ReactElement } from 'react'
 import { useFileUrlGetter } from '../../platform/file-url-getter'
 import { classifyMobileArtifact } from './mobile-artifact-kind'
+import { MobileDelimitedTablePreview } from '../MobileDelimitedTablePreview'
+import { delimiterForPath } from '../mobile-delimited-table'
+import { readFullTextFile } from '../mobile-file-full-text'
 import { MobileSvgPreview } from './documents/MobileSvgPreview'
 import {
   MobileLoadErrorState,
@@ -193,6 +196,24 @@ export function MobileFilePreviewBody({
   if (options.editable) {
     return <EditablePreviewSource {...options} />
   }
+  const delimiter = delimiterForPath(options.relativePath)
+  if (delimiter && !options.lineColumn?.line) {
+    return (
+      <MobileDelimitedTablePreview
+        content={preview.content}
+        delimiter={delimiter}
+        renderSource={() => (
+          <MobileFilePreviewSourceText
+            relativePath={options.relativePath}
+            content={preview.content}
+            truncated={preview.truncated}
+            byteLength={preview.byteLength}
+          />
+        )}
+      />
+    )
+  }
+  const { client, worktreeId } = options
   return (
     <MobileFilePreviewSourceText
       relativePath={options.relativePath}
@@ -200,6 +221,11 @@ export function MobileFilePreviewBody({
       truncated={preview.truncated}
       byteLength={preview.byteLength}
       initialLine={options.lineColumn?.line}
+      loadFull={
+        client && worktreeId
+          ? () => readFullTextFile(client, worktreeId, options.relativePath)
+          : undefined
+      }
     />
   )
 }

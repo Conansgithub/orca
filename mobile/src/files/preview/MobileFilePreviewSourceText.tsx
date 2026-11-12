@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ActivityIndicator,
   Platform,
+  Pressable,
   Text,
   View,
   VirtualizedList,
@@ -41,9 +43,11 @@ import {
 import { filePreviewStylesSheet } from './mobile-file-preview-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
-import { useThemedStyles } from '../../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 type PreviewLine = MobileHighlightedDiffLine<MobileDiffLine>
+type FullRead = { text: string } | 'loading' | { error: string }
 
 const NO_NOTES: readonly never[] = []
 const NO_STALE: ReadonlySet<string> = new Set()
@@ -64,7 +68,8 @@ export function MobileFilePreviewSourceText({
   truncated,
   byteLength,
   initialLine,
-  accessibilityLabel
+  accessibilityLabel,
+  loadFull
 }: {
   relativePath: string
   content: string
@@ -73,12 +78,29 @@ export function MobileFilePreviewSourceText({
   byteLength?: number
   initialLine?: number
   accessibilityLabel?: string
+  /** Fork: read past the preview cap; offered under the truncation note. */
+  loadFull?: () => Promise<string>
 }) {
   const styles = useThemedStyles(filePreviewStylesSheet)
+  const sourceStyles = useThemedStyles(sourceStylesSheet)
+  const colors = useMobileColors()
   const insets = useSafeAreaInsets()
+  // Fork (Conansgithub/orca): a wrap switch and a full read past the preview cap.
+  const [wrap, setWrap] = useState(true)
+  // Held with the file it was read for, so another file starts from its preview without an effect.
+  const [fullRead, setFullRead] = useState<{
+    content: string
+    relativePath: string
+    read: FullRead
+  }>()
+  const full =
+    fullRead?.content === content && fullRead.relativePath === relativePath ? fullRead.read : null
+  const setFull = (read: FullRead) => setFullRead({ content, relativePath, read })
+  const fullText = full !== null && typeof full === 'object' && 'text' in full ? full.text : null
+  const shownTruncated = truncated && fullText === null
   const document = useMemo(
-    () => createMobileFilePreviewDocument(relativePath, content, language),
-    [content, language, relativePath]
+    () => createMobileFilePreviewDocument(relativePath, fullText ?? content, language),
+    [content, fullText, language, relativePath]
   )
   const [charWidth, setCharWidth] = useState(0)
   const [measuredLineHeight, setMeasuredLineHeight] = useState(0)
@@ -111,7 +133,7 @@ export function MobileFilePreviewSourceText({
   )
   const rowFrame = useMemo<ViewStyle>(
     () =>
-      Platform.OS === 'web' && charWidth > 0
+      !wrap && Platform.OS === 'web' && charWidth > 0
         ? {
             width: Math.max(
               viewport.width,
@@ -123,7 +145,7 @@ export function MobileFilePreviewSourceText({
             )
           }
         : {},
-    [charWidth, displayColumns, document.hasLongLines, numberWidth, viewport.width]
+    [charWidth, displayColumns, document.hasLongLines, numberWidth, viewport.width, wrap]
   )
   const t = useMobileTranslation()
   const target = initialLine && initialLine <= document.lineCount ? initialLine : null
@@ -144,10 +166,11 @@ export function MobileFilePreviewSourceText({
           displayLimit={expandedLimits?.get(index)}
           onExpandLine={expandLine}
           variant="file"
+          wrap={wrap}
         />
       </View>
     ),
-    [expandLine, expandedLimits, numberWidth, rowFrame, target]
+    [expandLine, expandedLimits, numberWidth, rowFrame, target, wrap]
   )
 
   // Wait for both list height and measured scaled line height so initialLine lands accurately under font scaling.
@@ -235,8 +258,25 @@ export function MobileFilePreviewSourceText({
     revealedRef.current = revealKey
     scrollOffsetRef.current = offset
     syncVisibleRange(offset, viewport.height, measuredLineHeight)
+    if (wrap) {
+      // Wrapped rows have no fixed height, so let the list find the line.
+      if (target) {
+        listRef.current?.scrollToIndex({ index: target - 1, viewPosition: 1 / 3, animated: false })
+      } else {
+        listRef.current?.scrollToEnd({ animated: false })
+      }
+      return
+    }
     listRef.current?.scrollToOffset({ offset, animated: false })
-  }, [measuredLineHeight, resolveOffset, revealKey, syncVisibleRange, viewport.height])
+  }, [
+    measuredLineHeight,
+    resolveOffset,
+    revealKey,
+    syncVisibleRange,
+    target,
+    viewport.height,
+    wrap
+  ])
 
   const getItemLayout = useCallback(
     (_data: unknown, index: number) => ({
@@ -248,8 +288,8 @@ export function MobileFilePreviewSourceText({
   )
 
   const listExtraData = useMemo(
-    () => ({ highlightRevision, expandedLimits, numberWidth, rowFrame, target }),
-    [expandedLimits, highlightRevision, numberWidth, rowFrame, target]
+    () => ({ highlightRevision, expandedLimits, numberWidth, rowFrame, target, wrap }),
+    [expandedLimits, highlightRevision, numberWidth, rowFrame, target, wrap]
   )
 
   const handleScroll = useCallback(
@@ -262,14 +302,50 @@ export function MobileFilePreviewSourceText({
     [syncVisibleRange]
   )
 
+  const startLoadFull = () => {
+    if (!loadFull) {
+      return
+    }
+    setFull('loading')
+    loadFull().then(
+      (text) => setFull({ text }),
+      (error: unknown) => setFull({ error: error instanceof Error ? error.message : String(error) })
+    )
+  }
+
   return (
     <View style={[styles.scroll, { paddingBottom: insets.bottom }]}>
-      {truncated ? (
+      {shownTruncated ? (
         <MobileFilePreviewTruncatedNote byteLength={byteLength ?? content.length} bar />
       ) : null}
+      <View style={sourceStyles.bar}>
+        {shownTruncated && loadFull && full === null ? (
+          <Pressable onPress={startLoadFull} accessibilityRole="button">
+            <Text style={sourceStyles.action}>
+              {t('files.filePreviewSourceText.loadFull', 'Load the full file')}
+            </Text>
+          </Pressable>
+        ) : null}
+        {full === 'loading' ? <ActivityIndicator color={colors.textSecondary} /> : null}
+        {full !== null && typeof full === 'object' && 'error' in full ? (
+          <Text style={sourceStyles.barText}>{full.error}</Text>
+        ) : null}
+        <Pressable
+          onPress={() => setWrap(!wrap)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: wrap }}
+          style={sourceStyles.wrapToggle}
+        >
+          <Text style={sourceStyles.barText}>
+            {wrap
+              ? t('files.filePreviewSourceText.wrapOn', 'Wrap: on')
+              : t('files.filePreviewSourceText.wrapOff', 'Wrap: off')}
+          </Text>
+        </Pressable>
+      </View>
       {pastEnd ? (
         <Text style={styles.truncatedBar}>
-          {truncated
+          {shownTruncated
             ? t(
                 'files.filePreviewSourceText.lineNotLoaded',
                 "Line {{line}} isn't in the loaded part. Showing the end.",
@@ -301,7 +377,10 @@ export function MobileFilePreviewSourceText({
         style={styles.scroll}
         contentContainerStyle={[styles.codeListContent, { paddingBottom: bottomPadding }]}
         keyExtractor={keyExtractor}
-        getItemLayout={getItemLayout}
+        getItemLayout={wrap ? undefined : getItemLayout}
+        onScrollToIndexFailed={({ index }) =>
+          setTimeout(() => listRef.current?.scrollToIndex({ index, animated: false }), 60)
+        }
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout
           setViewport((current) =>
@@ -313,6 +392,19 @@ export function MobileFilePreviewSourceText({
     </View>
   )
 }
+
+const sourceStylesSheet = themedStyleSheet((colors) => ({
+  bar: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs
+  },
+  wrapToggle: { marginLeft: 'auto' as const, paddingVertical: 4 },
+  barText: { color: colors.textSecondary, fontSize: 12 },
+  action: { color: colors.accentBlue, fontSize: 13 }
+}))
 
 export function MobileFilePreviewTruncatedNote({
   byteLength,
