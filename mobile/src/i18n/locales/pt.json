@@ -1605,7 +1605,8 @@
       "unchangedLines_one": "{{count}} linha inalterada",
       "unchangedLines_other": "{{count}} linhas inalteradas",
       "allStaged": "Tudo foi preparado para commit",
-      "unchangedLines_many": "{{count}} linhas inalteradas"
+      "unchangedLines_many": "{{count}} linhas inalteradas",
+      "showMoreLines": "Mostrar as próximas {{count}} linhas"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Limpar notas enviadas",
@@ -1647,7 +1648,9 @@
       "anAgentInWorkspace": "Agente neste espaço de trabalho",
       "gitHubOnPr": "GitHub, no PR #{{number}}",
       "viewedFiles_many": "{{count}} arquivos visualizados",
-      "notes_many": "{{count}} notas"
+      "notes_many": "{{count}} notas",
+      "splitView": "Visualização lado a lado",
+      "unifiedView": "Visualização unificada"
     },
     "diffReviewFileSummary": {
       "changed": "Alterado",

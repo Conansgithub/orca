@@ -15,6 +15,7 @@ import {
   clipMobileCodeLineSegments,
   mobileCodeLinePrefixBudget
 } from '../../../files/session-documents/mobile-code-line-display'
+import { highlightPlainMobileDiffLine } from '../../../files/session-documents/mobile-diff-line-lazy-highlight'
 import { mobileDiffLineNumber, mobileDiffLinePrefix } from '../diff-state/mobile-diff-format'
 import { spacing, type } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
@@ -43,6 +44,10 @@ type Props = {
   variant?: 'diff' | 'file'
   /** Fork (Conansgithub/orca): wrap long lines instead of scrolling the file sideways. */
   wrap?: boolean
+  /** Fork (Conansgithub/orca): one side of a side-by-side row, numbered for that side, wrapping instead of scrolling. */
+  side?: 'old' | 'new'
+  /** Fork (Conansgithub/orca): colors a row the loader's budget left plain, once it renders. */
+  language?: string
 }
 
 function accessibilityLabelForLine(
@@ -92,16 +97,27 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
   displayLimit = MAX_MOBILE_CODE_LINE_DISPLAY_CHARS,
   onExpandLine,
   variant = 'diff',
-  wrap = false
+  wrap = false,
+  side,
+  language
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const colors = useMobileColors()
-  const lineNumber = mobileDiffLineNumber(line)
+  const lineNumber =
+    side === 'old'
+      ? (line.oldLineNumber ?? '')
+      : side === 'new'
+        ? (line.newLineNumber ?? '')
+        : mobileDiffLineNumber(line)
+  const segments = useMemo(
+    () => (language ? highlightPlainMobileDiffLine(line, language) : line.segments),
+    [language, line]
+  )
   const canComment = onSelectLine !== undefined && canCommentOnLine(line)
   const { segments: displaySegments, truncated: lineTruncated } = useMemo(
-    () => clipMobileCodeLineSegments(line.text, line.segments, displayLimit),
-    [displayLimit, line.segments, line.text]
+    () => clipMobileCodeLineSegments(line.text, segments, displayLimit),
+    [displayLimit, segments, line.text]
   )
   const canExpand =
     lineTruncated &&
@@ -170,7 +186,7 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
         }
       >
         <Text
-          style={[styles.codeText, wrap && styles.wrappedCodeText]}
+          style={[styles.codeText, (wrap || side) && styles.wrappedCodeText]}
           selectable={variant === 'file'}
         >
           <MobileSyntaxSegments segments={displaySegments} />
@@ -393,7 +409,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     ...type.codeDense,
     color: colors.textPrimary
   },
-  // Fork: wrapped rows break long lines rather than scroll the file sideways.
+  // Fork: wrapped rows and half-width side-by-side cells break long lines rather than scroll sideways.
   wrappedCodeText: {
     ...(Platform.OS === 'web' ? { whiteSpace: 'pre-wrap' as const } : {}),
     flexShrink: 1

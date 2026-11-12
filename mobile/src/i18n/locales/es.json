@@ -1605,7 +1605,8 @@
       "unchangedLines_one": "{{count}} línea sin cambios",
       "unchangedLines_other": "{{count}} líneas sin cambios",
       "allStaged": "Todo está en el stage",
-      "tooLargeMessage": "Este diff es demasiado grande para la vista previa del móvil."
+      "tooLargeMessage": "Este diff es demasiado grande para la vista previa del móvil.",
+      "showMoreLines": "Mostrar las siguientes {{count}} líneas"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Eliminar notas enviadas",
@@ -1647,7 +1648,9 @@
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_many": "{{count}} notas sin enviar",
       "unsentNotes_one": "{{count}} nota sin enviar",
-      "unsentNotes_other": "{{count}} notas sin enviar"
+      "unsentNotes_other": "{{count}} notas sin enviar",
+      "splitView": "Vista en paralelo",
+      "unifiedView": "Vista unificada"
     },
     "diffReviewFileSummary": {
       "changed": "Modificado",

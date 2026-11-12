@@ -1560,7 +1560,8 @@
       "unchangedLines_one": "{{count}} unveränderte Zeile",
       "unchangedLines_other": "{{count}} unveränderte Zeilen",
       "allStaged": "Alles ist vorgemerkt",
-      "tooLargeMessage": "Dieser Diff ist zu groß für die mobile Vorschau."
+      "tooLargeMessage": "Dieser Diff ist zu groß für die mobile Vorschau.",
+      "showMoreLines": "Nächste {{count}} Zeilen anzeigen"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Gesendete Notizen löschen",
@@ -1599,7 +1600,9 @@
       "terminal": "Terminal",
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} ungesendete Notiz",
-      "unsentNotes_other": "{{count}} ungesendete Notizen"
+      "unsentNotes_other": "{{count}} ungesendete Notizen",
+      "splitView": "Nebeneinander anzeigen",
+      "unifiedView": "Einheitliche Ansicht"
     },
     "diffReviewFileSummary": {
       "changed": "Geändert",

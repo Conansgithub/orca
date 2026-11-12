@@ -9,10 +9,11 @@ export function MobileSyntaxSegments({
   segments,
   changedStyle
 }: {
-  segments: (MobileSyntaxSegment & { changed?: boolean })[]
+  segments: (MobileSyntaxSegment & { changed?: 'add' | 'delete' | boolean })[]
   changedStyle?: TextStyle
 }) {
   const syntaxTokenStyles = useThemedStyles(syntaxTokenStylesSheet)
+  const changedStyles = useThemedStyles(changedStylesSheet)
   // Keyed by where each run starts in the text, which no two runs share.
   let start = 0
   return (
@@ -20,13 +21,19 @@ export function MobileSyntaxSegments({
       {segments.map((segment) => {
         const key = start
         start += segment.text.length
+        const changed =
+          segment.changed === true
+            ? changedStyle
+            : segment.changed === 'add'
+              ? changedStyles.add
+              : segment.changed === 'delete'
+                ? changedStyles.delete
+                : undefined
         return (
           <Text
             key={`${key}:${segment.kind}`}
             style={
-              segment.changed && changedStyle
-                ? [syntaxTokenStyles[segment.kind], changedStyle]
-                : syntaxTokenStyles[segment.kind]
+              changed ? [syntaxTokenStyles[segment.kind], changed] : syntaxTokenStyles[segment.kind]
             }
           >
             {segment.text}
@@ -36,6 +43,12 @@ export function MobileSyntaxSegments({
     </>
   )
 }
+
+// Fork (Conansgithub/orca): the gutter tint, a step darker than the row, as desktop shades changed words.
+const changedStylesSheet = themedStyleSheet((colors) => ({
+  add: { backgroundColor: colors.diffAddedGutter },
+  delete: { backgroundColor: colors.diffDeletedGutter }
+}))
 
 const syntaxTokenStylesSheet: ThemedStyles<Record<MobileSyntaxTokenKind, TextStyle>> =
   themedStyleSheet((colors) => ({

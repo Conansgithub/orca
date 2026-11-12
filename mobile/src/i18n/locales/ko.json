@@ -1551,7 +1551,8 @@
       "showUnchangedLines": "변경되지 않은 {{count}}줄 표시",
       "unchangedLines_one": "변경되지 않은 {{count}}줄",
       "unchangedLines_other": "변경되지 않은 {{count}}줄",
-      "allStaged": "모두 스테이징됨"
+      "allStaged": "모두 스테이징됨",
+      "showMoreLines": "다음 {{count}}줄 보기"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "전송한 메모 지우기",
@@ -1590,7 +1591,9 @@
       "terminal": "터미널",
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "미전송 메모 {{count}}개",
-      "unsentNotes_other": "미전송 메모 {{count}}개"
+      "unsentNotes_other": "미전송 메모 {{count}}개",
+      "splitView": "좌우 나란히 보기",
+      "unifiedView": "통합 보기"
     },
     "diffReviewFileSummary": {
       "changed": "변경됨",

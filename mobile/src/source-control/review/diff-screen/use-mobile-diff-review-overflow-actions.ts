@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import {
+  Columns2,
   Copy,
   FileText,
   ListChecks,
@@ -13,6 +14,7 @@ import { triggerSelection } from '../../../platform/haptics/haptics'
 import { useWorkspaceOnPairedHost } from '../../../navigation/workspace-execution-host'
 import type { useMobileDiffReviewController } from '../use-mobile-diff-review-controller'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
+import { setDiffReviewSplit, useDiffReviewSplit } from '../diff-state/diff-review-split'
 
 // The review screen's ⋯ menu: rarer file actions, the notes, and Discard last.
 export function useMobileDiffReviewOverflowActions(
@@ -22,10 +24,19 @@ export function useMobileDiffReviewOverflowActions(
   const t = useMobileTranslation()
   const sessionTabsAvailable = useWorkspaceOnPairedHost()
   const { showPullRequest, isGitLab = false } = options
+  const split = useDiffReviewSplit()
   return useMemo<ActionSheetAction[]>(() => {
     const item = controller.currentItem
     const busy = controller.busyAction !== null
     return [
+      {
+        id: 'splitView',
+        label: split
+          ? t('components.diffReviewDrawers.unifiedView', 'Unified View')
+          : t('components.diffReviewDrawers.splitView', 'Side-by-Side View'),
+        icon: Columns2,
+        onPress: () => setDiffReviewSplit(!split)
+      },
       ...(item?.canUnstage
         ? [
             {
@@ -115,5 +126,5 @@ export function useMobileDiffReviewOverflowActions(
           ]
         : [])
     ]
-  }, [controller, isGitLab, sessionTabsAvailable, showPullRequest, t])
+  }, [controller, isGitLab, sessionTabsAvailable, showPullRequest, split, t])
 }

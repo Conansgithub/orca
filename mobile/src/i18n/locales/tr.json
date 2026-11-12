@@ -1560,7 +1560,8 @@
       "showUnchangedLines": "Değişmeyen {{count}} satırı göster",
       "unchangedLines_one": "Değişmeyen {{count}} satır",
       "unchangedLines_other": "Değişmeyen {{count}} satır",
-      "allStaged": "Tüm değişiklikler stage edildi"
+      "allStaged": "Tüm değişiklikler stage edildi",
+      "showMoreLines": "Sonraki {{count}} satırı göster"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Gönderilen Notları Temizle",
@@ -1595,6 +1596,8 @@
       "rangeLine": "{{line}}. satır",
       "rangeLines": "{{startLine}}–{{line}}. satırlar",
       "rangePlaceholder": "Burada ne değişmeli?",
+      "splitView": "Yan yana görünüm",
+      "unifiedView": "Birleşik görünüm",
       "send": "Gönder",
       "sendTo": "Şuraya gönder",
       "agentInWorkspace": "Bu çalışma alanındaki {{agent}}",
