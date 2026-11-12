@@ -1,6 +1,11 @@
 import { common, createLowlight } from 'lowlight'
 import { detectMobileFileLanguage } from './mobile-file-language'
-import { tokenKindForClasses } from './mobile-file-syntax-tokens'
+import {
+  appendSegmentText,
+  flattenLowlightNodesInto,
+  splitLowlightNodesByLine
+} from './mobile-file-syntax-lowlight'
+import { markMobileDiffWordChanges } from './mobile-diff-word-changes'
 
 export type MobileSyntaxTokenKind =
   | 'plain'
@@ -17,15 +22,14 @@ export type MobileSyntaxTokenKind =
 export type MobileSyntaxSegment = {
   text: string
   kind: MobileSyntaxTokenKind
+  /** Fork (Conansgithub/orca): the words of a changed line that differ from its paired line. */
+  changed?: 'add' | 'delete' | boolean
 }
 
 export type MobileHighlightedDiffLine<TLine> = TLine & {
   segments: MobileSyntaxSegment[]
   highlighted: boolean
 }
-
-type LowlightRoot = ReturnType<ReturnType<typeof createLowlight>['highlight']>
-type LowlightChild = LowlightRoot['children'][number]
 
 let lowlightInstance: ReturnType<typeof createLowlight> | null = null
 function getLowlight(): ReturnType<typeof createLowlight> {
@@ -39,7 +43,7 @@ const MAX_FILE_HIGHLIGHT_SEGMENTS = 3_000
 const MAX_DIFF_HIGHLIGHT_CHARS = 24_000
 const MAX_DIFF_HIGHLIGHT_LINES = 500
 const MAX_DIFF_HIGHLIGHT_SEGMENTS = 4_000
-const MAX_DIFF_LINE_HIGHLIGHT_SEGMENTS = 96
+export const MAX_DIFF_LINE_HIGHLIGHT_SEGMENTS = 96
 
 // A Map, not an object: fence tags are agent text, and `constructor` must not resolve.
 const LANGUAGE_ALIASES = new Map([
@@ -106,7 +110,15 @@ const isDeleteKind = (kind: string | undefined): boolean =>
   kind === 'delete' || kind === 'removed' || kind === 'del'
 const isAddKind = (kind: string | undefined): boolean => kind === 'add' || kind === 'added'
 
+// Fork (Conansgithub/orca): upstream's per-side highlighting, then the word-level change marks.
 export function highlightMobileDiffLines<TLine extends { text: string; kind?: string }>(
+  lines: TLine[],
+  language: string
+): MobileHighlightedDiffLine<TLine>[] {
+  return markMobileDiffWordChanges(highlightMobileDiffLinesBySide(lines, language))
+}
+
+function highlightMobileDiffLinesBySide<TLine extends { text: string; kind?: string }>(
   lines: TLine[],
   language: string
 ): MobileHighlightedDiffLine<TLine>[] {
@@ -225,7 +237,7 @@ export function highlightMobileDiffLines<TLine extends { text: string; kind?: st
 export function buildPlainMobileDiffSyntaxLines<TLine extends { text: string }>(
   lines: TLine[]
 ): MobileHighlightedDiffLine<TLine>[] {
-  return lines.map((line) => plainHighlightedLine(line))
+  return markMobileDiffWordChanges(lines.map((line) => plainHighlightedLine(line)))
 }
 
 function getHighlightBoundary(code: string, maxHighlightChars: number): number {
@@ -234,82 +246,6 @@ function getHighlightBoundary(code: string, maxHighlightChars: number): number {
   }
   const boundary = code.lastIndexOf('\n', maxHighlightChars)
   return boundary > 0 ? boundary + 1 : maxHighlightChars
-}
-
-function flattenLowlightNodesInto(
-  nodes: readonly LowlightChild[],
-  inheritedKind: MobileSyntaxTokenKind,
-  out: MobileSyntaxSegment[]
-): void {
-  for (let index = 0; index < nodes.length; index += 1) {
-    const node = nodes[index]!
-    if (node.type === 'text') {
-      const text = node.value
-      if (text) {
-        appendSegmentText(out, text, inheritedKind)
-      }
-      continue
-    }
-    if (node.type !== 'element') {
-      continue
-    }
-    const kind = tokenKindForClasses(node.properties?.className) ?? inheritedKind
-    flattenLowlightNodesInto(node.children, kind, out)
-  }
-}
-
-function splitLowlightNodesByLine(
-  nodes: readonly LowlightChild[],
-  inheritedKind: MobileSyntaxTokenKind,
-  lines: MobileSyntaxSegment[][],
-  cursor: { lineIndex: number }
-): void {
-  for (let index = 0; index < nodes.length; index += 1) {
-    const node = nodes[index]!
-    if (node.type === 'text') {
-      const value = node.value
-      if (!value) {
-        continue
-      }
-      let start = 0
-      while (start <= value.length && cursor.lineIndex < lines.length) {
-        const nl = value.indexOf('\n', start)
-        if (nl === -1) {
-          if (start < value.length) {
-            appendSegmentText(lines[cursor.lineIndex]!, value.slice(start), inheritedKind)
-          }
-          break
-        }
-        if (nl > start) {
-          appendSegmentText(lines[cursor.lineIndex]!, value.slice(start, nl), inheritedKind)
-        }
-        cursor.lineIndex += 1
-        start = nl + 1
-      }
-      continue
-    }
-    if (node.type !== 'element') {
-      continue
-    }
-    const kind = tokenKindForClasses(node.properties?.className) ?? inheritedKind
-    splitLowlightNodesByLine(node.children, kind, lines, cursor)
-  }
-}
-
-function appendSegmentText(
-  segments: MobileSyntaxSegment[],
-  text: string,
-  kind: MobileSyntaxTokenKind
-): void {
-  if (!text) {
-    return
-  }
-  const previous = segments.at(-1)
-  if (previous && previous.kind === kind) {
-    previous.text += text
-    return
-  }
-  segments.push({ text, kind })
 }
 
 function plainHighlightedLine<TLine extends { text: string }>(

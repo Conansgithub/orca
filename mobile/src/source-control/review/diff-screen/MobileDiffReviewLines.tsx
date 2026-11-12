@@ -22,12 +22,15 @@ import {
   mobileDiffReviewGutterWidth,
   mobileDiffReviewNumberWidth
 } from './MobileDiffReviewLine'
+import { MobileDiffReviewSplitPair } from './MobileDiffReviewSplitPair'
 import type { ReviewDiffLine } from '../diff-state/mobile-diff-review-screen-model'
-import {
-  buildMobileDiffReviewRows,
-  type MobileDiffReviewRow
-} from '../diff-state/mobile-diff-review-rows'
 import { mobileDiffReviewStylesSheet } from './mobile-diff-review-screen-styles'
+import {
+  DIFF_CHUNK_LINES,
+  useMobileDiffReviewShownRows,
+  type ShownRow
+} from './use-mobile-diff-review-shown-rows'
+import { MobileDiffReviewShowMoreRow } from './MobileDiffReviewShowMoreRow'
 import type { MobileDiffReviewThread } from '../diff-actions/mobile-diff-review-github'
 import { MobileDiffReviewThreadRow } from './MobileDiffReviewThreadRow'
 import type { PrThreadActions } from '../pull-request/comments/PrThreadRow'
@@ -49,6 +52,7 @@ export type LineRange = { startLine: number; line: number }
 export function MobileDiffReviewLines({
   lines,
   truncated,
+  language,
   commentsByLine,
   staleCommentIds,
   threadsByLine,
@@ -62,6 +66,7 @@ export function MobileDiffReviewLines({
 }: {
   lines: ReviewDiffLine[]
   truncated: boolean
+  language?: string
   commentsByLine: ReadonlyMap<number, DiffComment[]>
   staleCommentIds: ReadonlySet<string>
   threadsByLine: ReadonlyMap<number, readonly MobileDiffReviewThread[]>
@@ -84,11 +89,8 @@ export function MobileDiffReviewLines({
     () => ({ lines, indexes: new Set() })
   )
   const openedLines = opened.lines === lines ? opened.indexes : NO_OPENED_LINES
-  const rows = useMemo(
-    () =>
-      buildMobileDiffReviewRows(lines, openedLines, new Set(commentsByLine.keys()), threadsByLine),
-    [commentsByLine, lines, openedLines, threadsByLine]
-  )
+  const { rows, split, shownCount, hiddenLineCount, revealMore, revealThrough } =
+    useMobileDiffReviewShownRows({ lines, openedLines, commentsByLine, threadsByLine })
   const openFold = (startIndex: number, endIndex: number) => {
     const next = new Set(openedLines)
     for (let index = startIndex; index < endIndex; index += 1) {
@@ -113,7 +115,7 @@ export function MobileDiffReviewLines({
   const numberWidth = mobileDiffReviewNumberWidth(digits, charWidth)
   const gutterWidth = mobileDiffReviewGutterWidth(numberWidth)
   const rowFrame: ViewStyle =
-    Platform.OS === 'web' && charWidth > 0
+    Platform.OS === 'web' && charWidth > 0 && !split
       ? {
           width: Math.max(
             viewportWidth,
@@ -133,17 +135,17 @@ export function MobileDiffReviewLines({
         }
       : {}
 
-  const listRef = useRef<FlatList<MobileDiffReviewRow<ReviewDiffLine>>>(null)
+  const listRef = useRef<FlatList<ShownRow>>(null)
   const scrollFailedRef = useRef(false)
   const [scrollAttempt, setScrollAttempt] = useState(0)
   useEffect(() => {
     if (scrollToLine === null) {
       return
     }
-    const index = rows.findIndex(
-      (row) =>
-        row.kind === 'line' && row.line.kind !== 'delete' && row.line.newLineNumber === scrollToLine
-    )
+    const index = rows.findIndex((row) => {
+      const line = row.kind === 'line' ? row.line : row.kind === 'pair' ? row.right : null
+      return line !== null && line.kind !== 'delete' && line.newLineNumber === scrollToLine
+    })
     if (index !== -1) {
       // An unmeasured row can't be scrolled to yet: jump near it, let it lay out, and try again.
       scrollFailedRef.current = false
@@ -159,6 +161,10 @@ export function MobileDiffReviewLines({
     const lineIndex = lines.findIndex(
       (line) => line.kind !== 'delete' && line.newLineNumber === scrollToLine
     )
+    if (lineIndex >= shownCount) {
+      revealThrough(lineIndex)
+      return
+    }
     const fold = rows.find(
       (row) => row.kind === 'fold' && lineIndex >= row.startIndex && lineIndex < row.endIndex
     )
@@ -167,7 +173,7 @@ export function MobileDiffReviewLines({
     } else {
       onScrolledToLine()
     }
-  }, [lines, onScrolledToLine, rows, scrollAttempt, scrollToLine])
+  }, [lines, onScrolledToLine, rows, scrollAttempt, scrollToLine, shownCount])
 
   // Long-press then drag picks lines. The screen only renders as the page (the native route mounts the web shell),
   // so the row under the finger comes from the document: no cached layout can go stale as folds and threads move rows.
@@ -268,6 +274,12 @@ export function MobileDiffReviewLines({
         line: Math.max(dragRange.anchor, dragRange.line)
       }
     : selectedRange
+  const isSelected = (line: ReviewDiffLine) =>
+    highlighted !== null &&
+    line.kind !== 'delete' &&
+    line.newLineNumber !== undefined &&
+    line.newLineNumber >= highlighted.startLine &&
+    line.newLineNumber <= highlighted.line
 
   return (
     <GestureDetector gesture={pick}>
@@ -277,7 +289,7 @@ export function MobileDiffReviewLines({
         onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
       >
         <MobileDiffReviewCharWidthProbe onCharWidth={setCharWidth} />
-        <FlatList<MobileDiffReviewRow<ReviewDiffLine>>
+        <FlatList<ShownRow>
           ref={listRef}
           data={rows}
           style={styles.diffList}
@@ -343,19 +355,29 @@ export function MobileDiffReviewLines({
                     onOpenThread={(focusReply) => onOpenThread(row.thread.threadId, focusReply)}
                   />
                 </View>
+              ) : row.kind === 'pair' ? (
+                <MobileDiffReviewSplitPair
+                  left={row.left}
+                  right={row.right}
+                  language={language}
+                  rightComments={
+                    (row.right && commentsByLine.get(row.right.newLineNumber ?? -1)) ??
+                    NO_LINE_NOTES
+                  }
+                  rightSelected={row.right ? isSelected(row.right) : false}
+                  staleCommentIds={staleCommentIds}
+                  numberWidth={numberWidth}
+                  {...(onSelectLines ? { onSelectLine: pickOneLine } : {})}
+                  onEditNote={onEditNote}
+                />
               ) : (
                 <MobileDiffReviewLine
                   line={row.line}
+                  language={language}
                   comments={commentsByLine.get(row.line.newLineNumber ?? -1) ?? NO_LINE_NOTES}
                   staleCommentIds={staleCommentIds}
                   numberWidth={numberWidth}
-                  selected={
-                    highlighted !== null &&
-                    row.line.kind !== 'delete' &&
-                    row.line.newLineNumber !== undefined &&
-                    row.line.newLineNumber >= highlighted.startLine &&
-                    row.line.newLineNumber <= highlighted.line
-                  }
+                  selected={isSelected(row.line)}
                   {...(onSelectLines ? { onSelectLine: pickOneLine } : {})}
                   onEditNote={onEditNote}
                 />
@@ -365,7 +387,14 @@ export function MobileDiffReviewLines({
           contentContainerStyle={styles.diffListContent}
           ListFooterComponentStyle={rowFrame}
           ListFooterComponent={
-            truncated ? (
+            hiddenLineCount > 0 ? (
+              <MobileDiffReviewShowMoreRow
+                count={Math.min(DIFF_CHUNK_LINES, hiddenLineCount)}
+                gutterWidth={gutterWidth}
+                viewportRow={viewportRow}
+                onPress={revealMore}
+              />
+            ) : truncated ? (
               <Text style={[styles.truncatedText, viewportRow]}>
                 {t('components.diffReviewBody.diffTruncated', 'Diff truncated for mobile preview.')}
               </Text>

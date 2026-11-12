@@ -25,6 +25,7 @@ import type {
 import type { MobileDiffReviewThread } from '../diff-actions/mobile-diff-review-github'
 import type { PrThreadActions } from '../pull-request/comments/PrThreadRow'
 import { useThemedStyles } from '../../../theme/themed-styles'
+import { resolveMobileSyntaxLanguage } from '../../../files/session-documents/mobile-file-syntax'
 
 type Props = {
   client?: MobileFilePreviewRpcSender | null
@@ -158,6 +159,7 @@ export function MobileDiffReviewBody({
       key={diffState.itemKey}
       lines={diffState.lines}
       truncated={diffState.truncated}
+      {...(currentItem ? { language: resolveMobileSyntaxLanguage(currentItem.filePath) } : {})}
       commentsByLine={commentsByLine}
       staleCommentIds={staleCommentIds}
       threadsByLine={threadsByLine}
