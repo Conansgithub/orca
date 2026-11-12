@@ -1755,7 +1755,8 @@
       "unchangedLines_other": "{{count}} неизменённые строки",
       "unchangedLines_few": "{{count}} неизменённые строки",
       "unchangedLines_many": "{{count}} неизменённых строк",
-      "allStaged": "Всё в индексе"
+      "allStaged": "Всё в индексе",
+      "showMoreLines": "Показать следующие строки: {{count}}"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Удалить отправленные заметки",
@@ -1796,6 +1797,8 @@
       "rangeLine": "Строка {{line}}",
       "rangeLines": "Строки {{startLine}}–{{line}}",
       "rangePlaceholder": "Что здесь нужно изменить?",
+      "splitView": "Рядом",
+      "unifiedView": "Единый вид",
       "send": "Отправить",
       "sendTo": "Куда отправить",
       "agentInWorkspace": "{{agent}} в этом рабочем пространстве",

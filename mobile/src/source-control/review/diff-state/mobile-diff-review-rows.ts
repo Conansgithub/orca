@@ -141,3 +141,65 @@ function populateFoldScopes(lines: readonly MobileDiffLine[], rows: MobileDiffRe
     scopes.push({ indent, text })
   }
 }
+
+export type MobileDiffReviewSplitRow<Line extends MobileDiffLine = MobileDiffLine> =
+  | Exclude<MobileDiffReviewRow<Line>, { kind: 'line' }>
+  | { kind: 'pair'; key: string; left: Line | null; right: Line | null }
+
+/**
+ * Fork (Conansgithub/orca): side-by-side rows. A context line fills both sides; a run of removed lines
+ * sits beside the added run after it. Threads inside a change block move below the block.
+ */
+export function pairMobileDiffReviewRows<Line extends MobileDiffLine>(
+  rows: readonly MobileDiffReviewRow<Line>[]
+): MobileDiffReviewSplitRow<Line>[] {
+  const out: MobileDiffReviewSplitRow<Line>[] = []
+  let index = 0
+  const lineAt = (at: number, kind: MobileDiffLine['kind']) => {
+    const row = rows[at]
+    return row?.kind === 'line' && row.line.kind === kind ? row : null
+  }
+  while (index < rows.length) {
+    const row = rows[index]
+    if (row.kind !== 'line') {
+      out.push(row)
+      index += 1
+      continue
+    }
+    if (row.line.kind === 'context') {
+      out.push({ kind: 'pair', key: row.key, left: row.line, right: row.line })
+      index += 1
+      continue
+    }
+    const removed: Extract<MobileDiffReviewRow<Line>, { kind: 'line' }>[] = []
+    const added: typeof removed = []
+    const threads: Extract<MobileDiffReviewRow<Line>, { kind: 'thread' }>[] = []
+    for (let next = lineAt(index, 'delete'); next; next = lineAt(index, 'delete')) {
+      removed.push(next)
+      index += 1
+    }
+    for (;;) {
+      const next = rows[index]
+      if (next?.kind === 'thread') {
+        threads.push(next)
+      } else if (next?.kind === 'line' && next.line.kind === 'add') {
+        added.push(next)
+      } else {
+        break
+      }
+      index += 1
+    }
+    for (let pair = 0; pair < Math.max(removed.length, added.length); pair += 1) {
+      const left = removed[pair]
+      const right = added[pair]
+      out.push({
+        kind: 'pair',
+        key: `pair:${(left ?? right).key}`,
+        left: left?.line ?? null,
+        right: right?.line ?? null
+      })
+    }
+    out.push(...threads)
+  }
+  return out
+}

@@ -1655,7 +1655,8 @@
       "unchangedLines_one": "変更のない {{count}} 行",
       "unchangedLines_other": "変更のない {{count}} 行",
       "allStaged": "すべてステージ済み",
-      "tooLargeMessage": "この差分は大きすぎるため、モバイルではプレビューできません。"
+      "tooLargeMessage": "この差分は大きすぎるため、モバイルではプレビューできません。",
+      "showMoreLines": "次の {{count}} 行を表示"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "送信済みのメモをクリア",
@@ -1695,7 +1696,9 @@
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "未送信のメモ {{count}} 件",
       "unsentNotes_other": "未送信のメモ {{count}} 件",
-      "mergeRequest": "マージリクエスト"
+      "mergeRequest": "マージリクエスト",
+      "splitView": "左右に並べて表示",
+      "unifiedView": "統合表示"
     },
     "diffReviewFileSummary": {
       "changed": "変更あり",

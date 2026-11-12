@@ -1696,7 +1696,8 @@
       "unchangedLines_one": "{{count}} 行未變更",
       "unchangedLines_other": "{{count}} 行未變更",
       "allStaged": "所有變更皆已暫存",
-      "tooLargeMessage": "此差異過大，無法在手機上預覽。"
+      "tooLargeMessage": "此差異過大，無法在手機上預覽。",
+      "showMoreLines": "再顯示 {{count}} 行"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "清除已傳送的備註",
@@ -1736,7 +1737,9 @@
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} 則未傳送的備註",
       "unsentNotes_other": "{{count}} 則未傳送的備註",
-      "mergeRequest": "合併請求"
+      "mergeRequest": "合併請求",
+      "splitView": "左右分欄",
+      "unifiedView": "合併檢視"
     },
     "diffReviewFileSummary": {
       "changed": "已變更",
