@@ -5924,6 +5924,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "终端未能初始化：未收到终端视图的就绪信号"
+    },
+    "textView": {
+      "title": "终端文本",
+      "copyAll": "全部复制",
+      "close": "关闭"
     }
   },
   "webShell": {

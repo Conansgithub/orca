@@ -221,3 +221,22 @@ export function touchesInRoot(
   }
   return mine
 }
+
+export function createTerminalDocumentHostSeams(): TerminalDocumentHostSeams {
+  return {
+    postToHost: postToReactNativeWebView,
+    createTerminal: createEngineTerminal,
+    createUnicode11Addon: createEngineUnicode11Addon,
+    createWebglAddon: createEngineWebglAddon,
+    installErrorReporter: installWindowErrorReporter,
+    capturedEngineErrors: windowCapturedEngineErrors,
+    paintDocumentBackground: paintWindowDocumentBackground,
+    installHostTransport: installWindowHostTransport,
+    hasEngine: windowHasEngine,
+    start: windowStart,
+    viewportRect: windowViewportRect,
+    observeViewport: observeWindowViewport,
+    handsSwipesToPage: false,
+    root: null
+  }
+}

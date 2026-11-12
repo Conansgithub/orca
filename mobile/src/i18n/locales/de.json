@@ -5928,6 +5928,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Terminal konnte nicht initialisiert werden – kein Bereitschaftssignal von der Terminal-Ansicht"
+    },
+    "textView": {
+      "title": "Terminaltext",
+      "copyAll": "Alles kopieren",
+      "close": "Schließen"
     }
   },
   "webShell": {
