@@ -2592,6 +2592,11 @@
       "showSource": "Ver código-fonte",
       "cut": "Mostrando as primeiras {{rows}} linhas e {{columns}} colunas. Abra o código-fonte para ver o resto."
     },
+    "htmlViewer": {
+      "page": "Página",
+      "static": "Estática",
+      "source": "Código"
+    },
     "filePreviewActions": {
       "openInSession": "Abrir na sessão",
       "saveFirst": "Salve suas alterações primeiro"

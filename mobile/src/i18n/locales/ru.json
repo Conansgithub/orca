@@ -2655,6 +2655,11 @@
       "showSource": "Исходный текст",
       "cut": "Показаны первые {{rows}} строк и {{columns}} столбцов. Остальное — в исходном тексте."
     },
+    "htmlViewer": {
+      "page": "Страница",
+      "static": "Статика",
+      "source": "Код"
+    },
     "filePreviewActions": {
       "openInSession": "Открыть в сессии",
       "saveFirst": "Сначала сохраните изменения"

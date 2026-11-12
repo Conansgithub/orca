@@ -2696,6 +2696,11 @@
       "showTable": "Show as table",
       "showSource": "Show source",
       "cut": "Showing the first {{rows}} rows and {{columns}} columns. Open the source for the rest."
+    },
+    "htmlViewer": {
+      "page": "Page",
+      "static": "Static",
+      "source": "Source"
     }
   },
   "session": {
