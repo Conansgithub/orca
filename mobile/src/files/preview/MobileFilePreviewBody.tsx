@@ -12,6 +12,7 @@ import { filePreviewStylesSheet } from './mobile-file-preview-styles'
 import { MobilePanZoomImage } from '../media/presentation/MobilePanZoomImage'
 import { MobileHtmlPreview, type MobileHtmlPreviewProps } from './documents/MobileHtmlPreview'
 import { useHtmlOpener } from '../../platform/html-opener'
+import { useEffect } from 'react'
 import { MobileSvgPreview } from './documents/MobileSvgPreview'
 import {
   MobileLoadErrorState,
@@ -208,7 +209,8 @@ function EditablePreviewSource(options: {
   )
 }
 
-// Fork (Conansgithub/orca): the preview route opens HTML in the full native viewer on entry; the button reopens it.
+// Fork (Conansgithub/orca): open HTML in the full native viewer once per file; the button reopens it.
+// The explorer opens previews inside its own document, so this, not the native preview route, is what fires there.
 function HtmlFilePreview({
   worktreeId,
   relativePath,
@@ -219,5 +221,13 @@ function HtmlFilePreview({
     openHtml && worktreeId
       ? () => void openHtml({ worktreeId, relativePath }).catch(() => {})
       : undefined
+  const autoOpen = preview.initialMode !== 'source' && openFull !== undefined
+  useEffect(() => {
+    if (autoOpen) {
+      openFull?.()
+    }
+    // Once per file: re-renders recreate openFull but must not reopen a viewer the user closed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpen, worktreeId, relativePath])
   return <MobileHtmlPreview {...preview} onOpenFull={openFull} />
 }
