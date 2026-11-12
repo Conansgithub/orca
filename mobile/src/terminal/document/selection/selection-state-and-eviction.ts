@@ -52,4 +52,5 @@ export function startSelectionStateAndEviction(scope: TerminalDocumentScope) {
   scope.selMenu = elementInRoot(scope.root, 'sel-menu')
   scope.btnCopy = elementInRoot(scope.root, 'sel-menu-copy')
   scope.btnSelAll = elementInRoot(scope.root, 'sel-menu-all')
+  scope.btnText = elementInRoot(scope.root, 'sel-menu-text')
 }

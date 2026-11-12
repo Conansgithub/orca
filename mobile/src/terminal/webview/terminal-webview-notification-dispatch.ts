@@ -1,6 +1,7 @@
 import { parseTerminalKittyKeyboardFlags } from '../../../../src/shared/terminal/protocol/input-modes/terminal-kitty-keyboard-flags'
 import type { ParsedFileLinkLocation } from '../../../../src/shared/file-links/file-link-location'
 import { translate } from '../../i18n/mobile-i18n'
+import { presentTerminalText } from '../terminal-text-view'
 import {
   parseTerminalKeyboardAvoidanceMetrics,
   type TerminalSelectionEvents
@@ -31,6 +32,10 @@ export function dispatchTerminalWebViewNotification(
   } else if (msg.type === 'selection') {
     const text = typeof msg.text === 'string' ? msg.text : ''
     handlers.onSelectionCopy?.(text)
+  } else if (msg.type === 'text-view') {
+    if (typeof msg.text === 'string') {
+      presentTerminalText(msg.text)
+    }
   } else if (msg.type === 'clipboard-write') {
     if (typeof msg.text === 'string') {
       handlers.onClipboardWrite?.(msg.text)

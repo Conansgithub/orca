@@ -13,5 +13,6 @@ export const TERMINAL_DOCUMENT_MARKUP = `<div id="terminal-container">
   <div id="sel-menu">
     <button id="sel-menu-copy">Copy</button>
     <button id="sel-menu-all">Select all</button>
+    <button id="sel-menu-text">Text</button>
   </div>
 </div>`
