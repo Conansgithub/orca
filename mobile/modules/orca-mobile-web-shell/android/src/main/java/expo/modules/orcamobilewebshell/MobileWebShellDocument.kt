@@ -467,37 +467,3 @@ private val SHELL_OWNED_INSET_TYPES =
   WindowInsetsCompat.Type.systemBars() or
     WindowInsetsCompat.Type.displayCutout() or
     WindowInsetsCompat.Type.ime()
-
-private val LOOPBACK_FILE_SERVER_HOST = Regex("^[0-9a-f]{32}\\.localhost$")
-
-internal fun isLoopbackFileServerUrl(url: android.net.Uri?): Boolean =
-  url?.scheme == "http" && url.port > 0 && LOOPBACK_FILE_SERVER_HOST.matches(url.host ?: "")
-
-/** Fetch from 127.0.0.1 with the token in a header (Host is not settable), passing Range through for media. */
-private fun proxyLoopbackFileServer(request: WebResourceRequest): WebResourceResponse? = try {
-  val url = request.url
-  val path = (url.encodedPath ?: "/") + (url.encodedQuery?.let { "?$it" } ?: "")
-  val connection = java.net.URL("http", "127.0.0.1", url.port, path).openConnection()
-    as java.net.HttpURLConnection
-  connection.instanceFollowRedirects = false
-  connection.setRequestProperty("X-Orca-File-Token", url.host!!.substringBefore('.'))
-  request.requestHeaders.entries
-    .firstOrNull { it.key.equals("Range", ignoreCase = true) }
-    ?.let { connection.setRequestProperty("Range", it.value) }
-  val status = connection.responseCode
-  val type = connection.contentType ?: "application/octet-stream"
-  val headers = connection.headerFields
-    .filterKeys { it != null && !it.equals("Connection", ignoreCase = true) }
-    .mapKeys { it.key!! }
-    .mapValues { it.value.joinToString(", ") }
-  WebResourceResponse(
-    type.substringBefore(';').trim(),
-    Regex("charset=([^;]+)").find(type)?.groupValues?.get(1)?.trim(),
-    status,
-    connection.responseMessage?.takeIf { it.isNotBlank() } ?: "OK",
-    headers,
-    if (status >= 400) connection.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) else connection.inputStream
-  )
-} catch (_: Exception) {
-  null
-}
