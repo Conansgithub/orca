@@ -1,8 +1,11 @@
 // Fork (Conansgithub/orca): pure parts of the native HTML viewer, shared by the verb server and the UI host.
-/** `key` names the file; the viewer opens on `loading` at once, so a slow read never shows the in-page preview. */
-export type HtmlPage = { key: string; title: string } & (
+/**
+ * `key` names the file; the viewer opens on `loading` at once, so a slow read never shows the in-page preview.
+ * `onClose` runs when the user closes it (not when a screen leaves), e.g. to leave a screen that only held it.
+ */
+export type HtmlPage = { key: string; title: string; onClose?: () => void } & (
   | { status: 'loading' }
-  | { status: 'ready'; uri: string }
+  | { status: 'ready'; uri: string; readSource: () => Promise<string> }
   | { status: 'error'; message: string }
 )
 

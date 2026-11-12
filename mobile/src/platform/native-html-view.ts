@@ -8,6 +8,7 @@ import {
   type BridgeHtmlOpenParams
 } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
 import { statRead } from '../files/mobile-file-media-download'
+import { readFullTextFile } from '../files/mobile-file-full-text'
 import { scopeRpcClientToExecutionHost } from '../worktree/execution-host-scoped-rpc-client'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -21,7 +22,7 @@ export function createNativeHtmlViewer(
   let generation = 0
   let loadingKey: string | null = null
   return {
-    serve: async (params: unknown): Promise<Record<string, never>> => {
+    serve: async (params: unknown, onClose?: () => void): Promise<Record<string, never>> => {
       const { worktreeId, relativePath, executionHost } = htmlViewParamsSchema.parse(params)
       const key = JSON.stringify([executionHost ?? '', worktreeId, relativePath])
       // The screen opens HTML on entry; the page's own open of the same file must not reload it.
@@ -38,14 +39,15 @@ export function createNativeHtmlViewer(
       const title = getRuntimePathBasename(relativePath)
       const mine = ++generation
       loadingKey = key
-      presentHtmlPage({ key, title, status: 'loading' })
+      presentHtmlPage({ key, title, onClose, status: 'loading' })
       // Closed by the user, replaced by a newer open, or the screen went away: leave the viewer alone.
       const stillMine = () => mine === generation && shownHtmlPage()?.key === key
       try {
         // Stat first: a missing file gets a message instead of an empty page.
+        const rpc = executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client
         const stat = statRead.interpret(
           await statRead.request(
-            executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client,
+            rpc,
             { worktree: `id:${worktreeId}`, relativePath },
             { failWhenDisconnected: true, timeoutMs: 30_000 }
           )
@@ -61,13 +63,20 @@ export function createNativeHtmlViewer(
           throw new Error('This app build cannot serve files to the viewer')
         }
         if (stillMine()) {
-          presentHtmlPage({ key, title, status: 'ready', uri })
+          presentHtmlPage({
+            key,
+            title,
+            onClose,
+            status: 'ready',
+            uri,
+            readSource: () => readFullTextFile(rpc, worktreeId, relativePath)
+          })
         }
         return {}
       } catch (error) {
         if (stillMine()) {
           const message = error instanceof Error ? error.message : 'Unable to read this HTML file'
-          presentHtmlPage({ key, title, status: 'error', message })
+          presentHtmlPage({ key, title, onClose, status: 'error', message })
         }
         throw error
       } finally {
@@ -111,9 +120,11 @@ export function useNativeHtmlViewer(
       return
     }
     entryOpened.current = true
-    void viewer.serve(openOnEntry).catch((error: unknown) => {
+    // The viewer has its own static and source views, so closing it leaves this screen too.
+    const leave = () => navigation.canGoBack() && navigation.goBack()
+    void viewer.serve(openOnEntry, leave).catch((error: unknown) => {
       console.warn('[html-viewer] could not open the HTML file on entry', error)
     })
-  }, [client, openOnEntry, viewer])
+  }, [client, navigation, openOnEntry, viewer])
   return viewer.serve
 }
