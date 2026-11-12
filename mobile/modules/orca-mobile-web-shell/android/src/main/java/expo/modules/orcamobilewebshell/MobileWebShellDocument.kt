@@ -362,16 +362,19 @@ internal class MobileWebShellDocument(private val context: Context) {
   )
 
   private inner class ShellWebViewClient : WebViewClient() {
-    /** Null only for the app's own loopback file server; nothing else can fall through to the network. */
+    /** Never null, so no request can fall through to the network. */
     override fun shouldInterceptRequest(
       view: WebView,
       request: WebResourceRequest
-    ): WebResourceResponse? {
+    ): WebResourceResponse {
       val response = serveRequest(request)
       if (response != null) return response
       // Fork (Conansgithub/orca): media and large images stream from the app's loopback file server, whose
-      // per-file token origins (<32 hex>.localhost) the CSP admits for img-src and media-src only.
-      if (!request.isForMainFrame && isLoopbackFileServerUrl(request.url)) return null
+      // per-file token origins (<32 hex>.localhost) the CSP admits for img-src and media-src only. The shell
+      // keeps blockNetworkLoads, so it fetches them itself.
+      if (!request.isForMainFrame && isLoopbackFileServerUrl(request.url)) {
+        return proxyLoopbackFileServer(request) ?: refusedResponse()
+      }
       if (request.isForMainFrame) reportDocumentFailure()
       return refusedResponse()
     }
@@ -469,3 +472,32 @@ private val LOOPBACK_FILE_SERVER_HOST = Regex("^[0-9a-f]{32}\\.localhost$")
 
 internal fun isLoopbackFileServerUrl(url: android.net.Uri?): Boolean =
   url?.scheme == "http" && url.port > 0 && LOOPBACK_FILE_SERVER_HOST.matches(url.host ?: "")
+
+/** Fetch from 127.0.0.1 with the token in a header (Host is not settable), passing Range through for media. */
+private fun proxyLoopbackFileServer(request: WebResourceRequest): WebResourceResponse? = try {
+  val url = request.url
+  val path = (url.encodedPath ?: "/") + (url.encodedQuery?.let { "?$it" } ?: "")
+  val connection = java.net.URL("http", "127.0.0.1", url.port, path).openConnection()
+    as java.net.HttpURLConnection
+  connection.instanceFollowRedirects = false
+  connection.setRequestProperty("X-Orca-File-Token", url.host!!.substringBefore('.'))
+  request.requestHeaders.entries
+    .firstOrNull { it.key.equals("Range", ignoreCase = true) }
+    ?.let { connection.setRequestProperty("Range", it.value) }
+  val status = connection.responseCode
+  val type = connection.contentType ?: "application/octet-stream"
+  val headers = connection.headerFields
+    .filterKeys { it != null && !it.equals("Connection", ignoreCase = true) }
+    .mapKeys { it.key!! }
+    .mapValues { it.value.joinToString(", ") }
+  WebResourceResponse(
+    type.substringBefore(';').trim(),
+    Regex("charset=([^;]+)").find(type)?.groupValues?.get(1)?.trim(),
+    status,
+    connection.responseMessage?.takeIf { it.isNotBlank() } ?: "OK",
+    headers,
+    if (status >= 400) connection.errorStream ?: java.io.ByteArrayInputStream(ByteArray(0)) else connection.inputStream
+  )
+} catch (_: Exception) {
+  null
+}

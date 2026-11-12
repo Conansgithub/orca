@@ -53,6 +53,10 @@ export function tokenFromHost(host: string | undefined): string | null {
   return match ? match[1].toLowerCase() : null
 }
 
+export function tokenFromHeader(value: string | undefined): string | null {
+  return /^[0-9a-f]{32}$/i.test(value ?? '') ? (value as string).toLowerCase() : null
+}
+
 export type ResolvedTarget =
   | { kind: 'workspace'; relativePath: string }
   | { kind: 'absolute'; path: string }
