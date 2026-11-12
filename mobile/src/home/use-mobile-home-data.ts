@@ -11,7 +11,8 @@ import { warmUpWebShell } from '../../modules/orca-mobile-web-shell/src/index'
 import {
   countAgentsNeedingYouByHost,
   selectAgentsNeedingYou,
-  type AgentListInput
+  type AgentListInput,
+  selectRecentlyDoneAgents
 } from '../agents/agent-list-rows'
 import { useAgentActivityWrites } from '../agents/use-agent-activity-writes'
 import { accountsSnapshotOptions } from '../accounts/accounts-snapshot-stream'
@@ -247,6 +248,7 @@ export function useMobileHomeData() {
     [sortedHosts, hostStates, worktreeInfo, now, pendingActivity]
   )
   const agentsNeedingYou = useMemo(() => selectAgentsNeedingYou(agentList), [agentList])
+  const recentlyDoneAgents = useMemo(() => selectRecentlyDoneAgents(agentList), [agentList])
   const needsYouByHost = useMemo(
     () => countAgentsNeedingYouByHost(agentsNeedingYou),
     [agentsNeedingYou]
@@ -291,6 +293,7 @@ export function useMobileHomeData() {
     activeAgents,
     activeRowsExpected,
     bots,
+    recentlyDoneAgents,
     agentList,
     agentsNeedingYou,
     connectedHosts,

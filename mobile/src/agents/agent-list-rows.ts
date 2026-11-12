@@ -249,6 +249,23 @@ export function storedActiveCount(
   }, 0)
 }
 
+// Fork (Conansgithub/orca): how far back Feed's "Just done" reaches.
+export const RECENTLY_DONE_MS = 2 * 60 * 60 * 1000
+
+/** Live agents whose turn finished in the last two hours, newest first: Feed's "Just done" rows. */
+export function selectRecentlyDoneAgents(input: AgentListInput): AgentListRow[] {
+  return input.hosts
+    .flatMap((host) => everyRow(hostAgents(input, host.id).roots))
+    .filter(
+      (row) =>
+        !row.stale &&
+        agentStatusGroup(row.dotState) === 'done' &&
+        input.now - row.timeAt <= RECENTLY_DONE_MS
+    )
+    .map(asTopLevel)
+    .sort(newestFirst)
+}
+
 export function countAgentsNeedingYouByHost(
   rows: readonly AgentListRow[]
 ): Readonly<Record<string, number>> {
