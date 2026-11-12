@@ -4,6 +4,7 @@ import {
   fileServerContentType,
   parseByteRange,
   resolveFileTarget,
+  tokenFromHeader,
   tokenFromHost
 } from './file-server-paths'
 
@@ -24,6 +25,9 @@ describe('loopback file server paths (fork)', () => {
     expect(tokenFromHost(`${token}.localhost:41234`)).toBe(token)
     expect(tokenFromHost('localhost:41234')).toBeNull()
     expect(tokenFromHost(`${token}.localhost.evil.com`)).toBeNull()
+    // The shell WebView's native proxy cannot set Host and sends the token in a header instead.
+    expect(tokenFromHeader(token.toUpperCase())).toBe(token)
+    expect(tokenFromHeader(`${token}0`)).toBeNull()
   })
 
   it('maps relative and absolute references to workspace paths, refusing escapes', () => {

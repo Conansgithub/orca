@@ -20,6 +20,7 @@ import {
   isHtmlPath,
   parseByteRange,
   resolveFileTarget,
+  tokenFromHeader,
   tokenFromHost
 } from './file-server-paths'
 
@@ -112,7 +113,8 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
     if (method !== 'GET' && method !== 'HEAD') {
       return void (await refuse(400))
     }
-    const token = tokenFromHost(headers.host)
+    // The shell WebView proxies its requests and cannot set Host, so it sends the token in a header.
+    const token = tokenFromHost(headers.host) ?? tokenFromHeader(headers['x-orca-file-token'])
     const scope = token === null ? undefined : scopes.get(token)
     if (!scope) {
       return void (await refuse(403))
