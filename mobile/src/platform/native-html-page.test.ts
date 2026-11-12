@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  keepsHtmlNavigationInside,
-  NATIVE_HTML_BASE_URL,
-  withMobileViewport
-} from './native-html-page'
+import { keepsHtmlNavigationInside, withMobileViewport } from './native-html-page'
 
 describe('native HTML viewer (fork)', () => {
   it('adds a phone viewport only when the page has none', () => {
@@ -16,13 +12,18 @@ describe('native HTML viewer (fork)', () => {
     expect(withMobileViewport('<p>bare</p>')).toMatch(/^<meta name="viewport"[^>]+><p>bare<\/p>$/)
   })
 
-  it('keeps the document and its anchors inside, sends real links out', () => {
-    expect(keepsHtmlNavigationInside(NATIVE_HTML_BASE_URL)).toBe(true)
-    expect(keepsHtmlNavigationInside(`${NATIVE_HTML_BASE_URL}#section-2`)).toBe(true)
-    expect(keepsHtmlNavigationInside('about:blank')).toBe(true)
+  it('keeps the page origin and its anchors inside, sends real links out', () => {
+    const page = `http://${'ab'.repeat(16)}.localhost:4000/research/plan.html`
+    expect(keepsHtmlNavigationInside(`${page}#section-2`, page)).toBe(true)
+    expect(keepsHtmlNavigationInside(page.replace('plan.html', 'other.html'), page)).toBe(true)
+    expect(keepsHtmlNavigationInside('about:blank', page)).toBe(true)
+    // Another file's origin is another token: it opens outside like any link.
+    expect(keepsHtmlNavigationInside(`http://${'cd'.repeat(16)}.localhost:4000/x.html`, page)).toBe(
+      false
+    )
     expect(
-      keepsHtmlNavigationInside('https://github.com/Junxin-Dongfang/mortis-ui/issues/188')
+      keepsHtmlNavigationInside('https://github.com/Junxin-Dongfang/mortis-ui/issues/188', page)
     ).toBe(false)
-    expect(keepsHtmlNavigationInside('mailto:a@b.c')).toBe(false)
+    expect(keepsHtmlNavigationInside('mailto:a@b.c', page)).toBe(false)
   })
 })
