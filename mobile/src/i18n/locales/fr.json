@@ -1765,7 +1765,8 @@
       "unchangedLines_one": "{{count}} ligne inchangée",
       "unchangedLines_other": "{{count}} lignes inchangées",
       "allStaged": "Tout est indexé",
-      "tooLargeMessage": "Ce diff est trop volumineux pour l'aperçu sur mobile."
+      "tooLargeMessage": "Ce diff est trop volumineux pour l'aperçu sur mobile.",
+      "showMoreLines": "Afficher les {{count}} lignes suivantes"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Effacer les notes envoyées",
@@ -1808,7 +1809,9 @@
       "unsentNotes_many": "{{count}} notes non envoyées",
       "unsentNotes_one": "{{count}} note non envoyée",
       "unsentNotes_other": "{{count}} notes non envoyées",
-      "mergeRequest": "Merge request"
+      "mergeRequest": "Merge request",
+      "splitView": "Vue côte à côte",
+      "unifiedView": "Vue unifiée"
     },
     "diffReviewFileSummary": {
       "changed": "Modifié",

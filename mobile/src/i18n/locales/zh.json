@@ -1713,7 +1713,8 @@
       "unchangedLines_one": "{{count}} 行未更改",
       "unchangedLines_other": "{{count}} 行未更改",
       "allStaged": "所有更改均已暂存",
-      "tooLargeMessage": "此差异过大，无法在移动端预览"
+      "tooLargeMessage": "此差异过大，无法在移动端预览",
+      "showMoreLines": "再显示 {{count}} 行"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "清除已发送的备注",
@@ -1753,7 +1754,9 @@
       "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} 条未发送的备注",
       "unsentNotes_other": "{{count}} 条未发送的备注",
-      "mergeRequest": "合并请求"
+      "mergeRequest": "合并请求",
+      "splitView": "左右分栏",
+      "unifiedView": "合并视图"
     },
     "diffReviewFileSummary": {
       "changed": "已更改",

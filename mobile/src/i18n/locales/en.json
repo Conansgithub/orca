@@ -1528,7 +1528,8 @@
       "showUnchangedLines": "Show {{count}} unchanged lines",
       "unchangedLines_one": "{{count}} unchanged line",
       "unchangedLines_other": "{{count}} unchanged lines",
-      "allStaged": "Everything is staged"
+      "allStaged": "Everything is staged",
+      "showMoreLines": "Show next {{count}} lines"
     },
     "diffReviewDrawers": {
       "discardTitle": "Discard File",
@@ -1563,6 +1564,8 @@
       "rangeLine": "Line {{line}}",
       "rangeLines": "Lines {{startLine}}–{{line}}",
       "rangePlaceholder": "What should change here?",
+      "splitView": "Side-by-Side View",
+      "unifiedView": "Unified View",
       "send": "Send",
       "sendTo": "Send to",
       "agentInWorkspace": "{{agent}} in this workspace",
