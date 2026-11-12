@@ -31,6 +31,7 @@ export function terminalDocumentMarkup(labels?: TerminalSelectionMenuLabels): st
   <div id="sel-menu">
     <button id="sel-menu-copy">${copy}</button>
     <button id="sel-menu-all">${selectAll}</button>
+    <button id="sel-menu-text">Text</button>
   </div>
 </div>`
 }

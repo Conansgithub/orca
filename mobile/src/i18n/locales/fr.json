@@ -6450,6 +6450,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Échec de l'initialisation du terminal - aucun signal de disponibilité reçu de la vue du terminal"
+    },
+    "textView": {
+      "title": "Texte du terminal",
+      "copyAll": "Tout copier",
+      "close": "Fermer"
     }
   },
   "webShell": {

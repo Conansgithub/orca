@@ -6286,6 +6286,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Terminal başlatılamadı - terminal görünümünden hazır sinyali alınamadı"
+    },
+    "textView": {
+      "title": "Terminal metni",
+      "copyAll": "Tümünü kopyala",
+      "close": "Kapat"
     }
   },
   "webShell": {

@@ -6407,6 +6407,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Terminal did not initialize - no ready signal from the terminal view"
+    },
+    "textView": {
+      "title": "Terminal text",
+      "copyAll": "Copy all",
+      "close": "Close"
     }
   },
   "bots": {

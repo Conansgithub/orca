@@ -6450,6 +6450,11 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "La terminal no se inicializó - la vista de la terminal no indicó que estuviera lista"
+    },
+    "textView": {
+      "title": "Texto del terminal",
+      "copyAll": "Copiar todo",
+      "close": "Cerrar"
     }
   },
   "webShell": {
