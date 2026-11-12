@@ -2673,6 +2673,11 @@
       "showSource": "Quelltext",
       "cut": "Es werden die ersten {{rows}} Zeilen und {{columns}} Spalten angezeigt. Den Rest zeigt der Quelltext."
     },
+    "htmlViewer": {
+      "page": "Seite",
+      "static": "Statisch",
+      "source": "Quelltext"
+    },
     "filePreviewActions": {
       "openInSession": "In Sitzung öffnen",
       "saveFirst": "Speichere zuerst deine Änderungen"
