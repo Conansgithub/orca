@@ -41,6 +41,25 @@ const workspaceRootRead = bindDeferredRpcOperation(
   })
 )
 
+// Assets a page links by absolute path from an allowlisted host folder (html-plan's plugin runtime).
+const pageAssetRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'files.file-server-page-asset',
+    method: 'files.readPageAsset',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'page-asset-chunk',
+      z.looseObject({
+        contentBase64: z.string(),
+        bytesRead: z.number().int().min(0),
+        eof: z.boolean(),
+        size: z.number().int().nonnegative()
+      })
+    )
+  })
+)
+
 const RPC_OPTIONS = { failWhenDisconnected: true, timeoutMs: 30_000 }
 // Pages get a viewport tag added, so they are read whole; anything larger streams untouched.
 const HTML_REWRITE_MAX_BYTES = 8 * 1024 * 1024
@@ -109,8 +128,28 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
     if (!resolved) {
       return void (await refuse(404))
     }
-    // shortcut: absolute paths outside the workspace are tried as workspace paths; batch C adds the
-    // allowlisted desktop read for plugin folders.
+    if (resolved.kind === 'absolute' && fileServerContentType(resolved.path)) {
+      const asset = { worktree: `id:${scope.worktreeId}`, path: resolved.path }
+      const first = await readPageAsset(rpc, asset, 0)
+      if (first) {
+        const sent = await head(200, {
+          'Content-Type': fileServerContentType(resolved.path) as string,
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Length': String(first.size)
+        })
+        if (sent && method === 'GET' && (await server.write(id, first.contentBase64))) {
+          for (let offset = first.bytesRead; offset < first.size;) {
+            const chunk = await readPageAsset(rpc, asset, offset)
+            if (!chunk || chunk.bytesRead === 0 || !(await server.write(id, chunk.contentBase64))) {
+              break
+            }
+            offset += chunk.bytesRead
+          }
+        }
+        return
+      }
+    }
+    // Not in an allowlisted host folder: the path may still name a workspace folder like /Users/...
     const relativePath =
       resolved.kind === 'workspace' ? resolved.relativePath : resolved.path.slice(1)
     const contentType = fileServerContentType(relativePath)
@@ -159,6 +198,13 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
   } finally {
     server.end(id)
   }
+}
+
+function readPageAsset(rpc: RpcClient, asset: { worktree: string; path: string }, offset: number) {
+  return pageAssetRead
+    .request(rpc, { ...asset, offset, length: MOBILE_MEDIA_CHUNK_BYTES }, RPC_OPTIONS)
+    .then((reply) => (reply.ok ? pageAssetRead.interpret(reply) : null))
+    .catch(() => null)
 }
 
 function rootOf(scope: FileScope, rpc: RpcClient): Promise<string | null> {
