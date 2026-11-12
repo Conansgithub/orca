@@ -5,7 +5,10 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { statusDotColor } from '../components/feedback/StatusDot'
 import type { ConnectionVerdict } from '../transport/connection/connection-health'
 import { verdictDisplayLabel } from '../transport/connection/connection-health'
-import { mobileConnectionPathAccessibilityLabel } from '../transport/connection/mobile-connection-path-label'
+import {
+  mobileConnectionPathAccessibilityLabel,
+  mobileConnectionPathLabel
+} from '../transport/connection/mobile-connection-path-label'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
 import type { MobileConnectionPath } from '../transport/connection/stable-logical-rpc-client'
 import type { ConnectionState } from '../transport/connection/connection-state'
@@ -162,6 +165,8 @@ export function MobileHomeDesktopRow(props: {
         {/* State then machine on one line keeps a desktop to two lines; a cut-off loses the machine. */}
         <Text style={styles.subtitle} numberOfLines={connected ? 1 : 2}>
           <Text style={{ color: statusColor }}>{statusLine}</Text>
+          {/* Fork (Conansgithub/orca): which way the phone reached it, so a slow session is explained at a glance. */}
+          {connected ? ` · ${mobileConnectionPathLabel(props.path)}` : ''}
           {display.machineLine ? ` · ${display.machineLine}` : ''}
         </Text>
         {details.map((line) => (

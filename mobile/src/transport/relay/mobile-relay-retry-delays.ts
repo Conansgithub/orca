@@ -5,12 +5,12 @@ import { isRelayHostOffline } from './relay-credential-eligibility'
 // Back off resume closes and silent NAT rebinds to avoid connected/disconnected churn.
 const RELAY_BACKOFF_MIN_MS = 250
 const RELAY_BACKOFF_BASE_MS = 500
-const RELAY_BACKOFF_CEILING_MS = 30_000
-export const RELAY_STABLE_CONNECTION_MS = RELAY_BACKOFF_CEILING_MS
-// Known-offline desktop: each try lands in [ceiling/2, ceiling] as the ceiling doubles 10 -> 20 -> 40 -> 60 s,
-// so waits start at 5-10 s. A user action, app resume or network move restarts it; only a passive screen waits up to 60 s.
-const RELAY_HOST_OFFLINE_RETRY_BASE_MS = 10_000
-export const RELAY_HOST_OFFLINE_RETRY_CEILING_MS = 60_000
+// Fork (Conansgithub/orca): the relay is self-hosted for one phone, so retries can be quick; upstream paces a shared fleet.
+const RELAY_BACKOFF_CEILING_MS = 8_000
+export const RELAY_STABLE_CONNECTION_MS = 30_000
+// Known-offline desktop: each try lands in [ceiling/2, ceiling] as the ceiling goes 4 -> 5 s, so waits stay at 2-5 s.
+const RELAY_HOST_OFFLINE_RETRY_BASE_MS = 4_000
+export const RELAY_HOST_OFFLINE_RETRY_CEILING_MS = 5_000
 // One jittered quick redial (attach timeout, 1001 close): late enough for the desktop to re-seat after a
 // relay restart, spread so phones do not arrive together after a cell-wide event.
 const RELAY_QUICK_REDIAL_MIN_MS = 1_000
