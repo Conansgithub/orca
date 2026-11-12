@@ -942,7 +942,10 @@
     },
     "activeAgents": {
       "heading": "Active",
-      "seeAll": "See all agents"
+      "seeAll": "See all agents",
+      "needsYou": "Needs you",
+      "working": "Working",
+      "justDone": "Just done"
     },
     "bots": {
       "noBotsTitle": "No bots yet",

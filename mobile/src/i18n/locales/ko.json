@@ -2789,7 +2789,10 @@
     },
     "activeAgents": {
       "heading": "활성",
-      "seeAll": "모든 에이전트 보기"
+      "seeAll": "모든 에이전트 보기",
+      "needsYou": "확인 필요",
+      "working": "작업 중",
+      "justDone": "방금 완료"
     }
   },
   "hooks": {

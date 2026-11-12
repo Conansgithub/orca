@@ -2829,7 +2829,10 @@
     },
     "activeAgents": {
       "heading": "Actifs",
-      "seeAll": "Voir tous les agents"
+      "seeAll": "Voir tous les agents",
+      "needsYou": "Vous attend",
+      "working": "En cours",
+      "justDone": "Tout juste terminés"
     },
     "bots": {
       "newGroupOn": "Créer un groupe sur",

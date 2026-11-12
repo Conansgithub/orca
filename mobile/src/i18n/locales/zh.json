@@ -2759,7 +2759,10 @@
     },
     "activeAgents": {
       "heading": "活跃",
-      "seeAll": "查看所有智能体"
+      "seeAll": "查看所有智能体",
+      "needsYou": "需要你",
+      "working": "进行中",
+      "justDone": "刚完成"
     },
     "bots": {
       "noBotsTitle": "还没有 bots",
