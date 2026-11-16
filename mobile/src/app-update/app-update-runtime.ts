@@ -16,8 +16,9 @@ import type { AppUpdateSource } from './app-update-source'
 export const installedAppVersion: string | null = Constants.expoConfig?.version ?? null
 
 /** The GitHub APK's package. Orca moved to Google Play as dev.orca.app, so this app gets no more updates. */
-export const isRetiredGithubAndroidApp =
-  Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
+// Fork (Conansgithub/orca): the fork stays on com.stably.orca.mobile on purpose (same package and key as the
+// installed app keeps pairing and push), so it never shows the move-to-dev.orca.app screen.
+export const isRetiredGithubAndroidApp = false
 
 /** Play delivers this install's updates and forbids other update channels. */
 export const isGooglePlayInstall =
