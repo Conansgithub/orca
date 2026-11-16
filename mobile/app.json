@@ -90,7 +90,7 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
-      "package": "dev.orca.app",
+      "package": "com.stably.orca.mobile",
       "versionCode": 40,
       "googleServicesFile": "./google-services.json"
     },
@@ -118,7 +118,6 @@
       "./plugins/android-dependency-constraints.js",
       "./plugins/android-navigation-bar-theme.js",
       "./plugins/android-device-transfer-rules.js",
-      "./plugins/android-retired-app-name.js",
       "./plugins/ios-pod-deployment-target-floor.js",
       "./plugins/ios-scene-lifecycle.js",
       "./plugins/ios-bundle-phase-quoted-script-path.js",
