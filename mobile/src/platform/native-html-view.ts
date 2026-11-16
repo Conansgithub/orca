@@ -7,9 +7,9 @@ import {
   htmlViewParamsSchema,
   type BridgeHtmlOpenParams
 } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
-import { statRead } from '../files/mobile-file-media-download'
+import { statRead } from '../files/media/mobile-file-media-download'
 import { readFullTextFile } from '../files/mobile-file-full-text'
-import { scopeRpcClientToExecutionHost } from '../worktree/execution-host-scoped-rpc-client'
+import { scopeRpcClientToExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { presentHtmlPage, shownHtmlPage } from './native-html-page'

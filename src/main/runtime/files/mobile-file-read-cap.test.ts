@@ -5,7 +5,7 @@ import {
   mobileFileReadMaxBytes
 } from './file-preview-budget'
 import { truncateMobileFilePreview } from '../terminal/artifacts/artifact-integrity'
-import { REMOTE_RPC_MAX_CONTENT_BYTES } from '../../../shared/remote-rpc-content-budget'
+import { REMOTE_RPC_MAX_CONTENT_BYTES } from '../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 
 describe('mobile read cap for rendered markup (fork)', () => {
   it('gives HTML and SVG more room than source text, under the RPC ceiling', () => {

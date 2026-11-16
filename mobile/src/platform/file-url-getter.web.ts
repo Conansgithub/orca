@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { parseExecutionHostId } from '../../../src/shared/execution-host'
-import { useNativeVerbs } from '../mobile-web-shell/bridge/use-native-verbs'
+import { useNativeVerbs } from '../mobile-web-shell/bridge/native-capabilities/use-native-verbs'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import type { FileUrlGetter } from './file-url-getter'
 
