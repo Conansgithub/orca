@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import {
   MobilePreviewSourceTabs,
   type MobilePreviewMode
-} from '../components/MobilePreviewSourceTabs'
+} from './preview/documents/MobilePreviewSourceTabs'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'

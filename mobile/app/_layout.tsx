@@ -39,7 +39,7 @@ import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-r
 import { subscribeOpenLinks } from '../src/navigation/open-links'
 import { NativeHtmlViewerHost } from '../src/platform/NativeHtmlViewerHost'
 import { TerminalTextViewHost } from '../src/terminal/TerminalTextViewHost'
-import { resolveHostIdForFingerprint } from '../src/notifications/push-host-fingerprint'
+import { resolveHostIdForFingerprint } from '../src/notifications/payload-identity/push-host-fingerprint'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'

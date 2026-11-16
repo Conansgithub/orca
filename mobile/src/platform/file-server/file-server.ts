@@ -8,11 +8,11 @@ import {
   chunkRead,
   MOBILE_MEDIA_CHUNK_BYTES,
   statRead
-} from '../../files/mobile-file-media-download'
+} from '../../files/media/mobile-file-media-download'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { scopeRpcClientToExecutionHost } from '../../worktree/execution-host-scoped-rpc-client'
+import { scopeRpcClientToExecutionHost } from '../../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { withMobileViewport } from '../native-html-page'
 import {
   encodeWorkspacePath,
