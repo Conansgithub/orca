@@ -1,7 +1,7 @@
 // Fork (Conansgithub/orca): serve `native.file.url` — hand the page a loopback URL for one workspace file, so
 // video streams with Range requests and large images load without the RPC preview caps.
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { fileUrlParamsSchema } from '../mobile-web-shell/bridge/bridge-native-verbs'
+import { fileUrlParamsSchema } from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import { fileServerUrl } from './file-server/file-server'
 
