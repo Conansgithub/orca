@@ -1,7 +1,7 @@
 // Fork (Conansgithub/orca): read a whole text file in chunks when the 512 KB preview cut it off.
 import { Buffer } from 'buffer/index.js'
-import type { MobileFilePreviewRpcSender } from './mobile-file-preview-operations'
-import { chunkRead, MOBILE_MEDIA_CHUNK_BYTES, statRead } from './mobile-file-media-download'
+import type { MobileFilePreviewRpcSender } from './preview/mobile-file-preview-operations'
+import { chunkRead, MOBILE_MEDIA_CHUNK_BYTES, statRead } from './media/mobile-file-media-download'
 
 export const FULL_TEXT_MAX_BYTES = 16 * 1024 * 1024
 

@@ -6,7 +6,7 @@ import { ActivityIndicator, Linking, Modal, Pressable, Text, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { X } from 'lucide-react-native'
-import { MobileFilePreviewSourceText } from '../files/MobileFilePreviewSourceText'
+import { MobileFilePreviewSourceText } from '../files/preview/MobileFilePreviewSourceText'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, spacing } from '../theme/mobile-theme'
 import {

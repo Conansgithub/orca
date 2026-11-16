@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('expo-router', () => ({}))
 vi.mock('../transport/connection/host-client-hooks', () => ({}))
 const read = vi.hoisted(() => ({ request: vi.fn(), interpret: vi.fn() }))
-vi.mock('../files/mobile-file-media-download', () => ({ statRead: read }))
+vi.mock('../files/media/mobile-file-media-download', () => ({ statRead: read }))
 const serverUrl = vi.hoisted(() => vi.fn())
 vi.mock('./file-server/file-server', () => ({ fileServerUrl: serverUrl }))
 
