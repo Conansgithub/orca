@@ -1,4 +1,5 @@
 import { useMobileFileTapHandlers } from './use-mobile-file-tap-handlers'
+import { useHtmlOpener } from '../../platform/html-opener'
 import { resolveMobileNativeChatSessionId } from '../../session/native-chat/conversation/mobile-native-chat-eligibility'
 import { useProvideSessionScreenHandlers } from '../../session/session-screen-handlers'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
@@ -24,6 +25,7 @@ export function useMobileSessionFileActions(scope: MobileSessionTerminalSendActi
     fetchSessionTabs,
     getSendCompletionGeneration
   } = scope
+  const openHtml = useHtmlOpener()
   const { handleFileTap, handleNativeChatFileTap } = useMobileFileTapHandlers<MobileSessionTab>({
     client,
     hostId,
@@ -34,6 +36,7 @@ export function useMobileSessionFileActions(scope: MobileSessionTerminalSendActi
     activeHandleRef,
     terminalCwdRef,
     openBrowser: (url) => void handleCreateBrowserRef.current?.(url),
+    openHtml,
     fetchSessionTabs,
     getSessionTabs: () => sessionTabsRef.current,
     getActiveSessionTabId: () => activeSessionTabIdRef.current,

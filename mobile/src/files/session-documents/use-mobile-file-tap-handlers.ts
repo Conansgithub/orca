@@ -6,6 +6,7 @@ import { hostStackRouteHref } from '../../navigation/host-stack-navigation'
 import { useWorkspaceExecutionHost } from '../../navigation/workspace-execution-host'
 import { useWorkspaceRouteHandoff } from '../../navigation/workspace-route-handoff'
 import { triggerSelection } from '../../platform/haptics/haptics'
+import type { HtmlOpener } from '../../platform/html-opener'
 import { openMobileFileTap, type FileTapSessionTab } from './mobile-file-tap-open'
 import { mobileSessionRouteTarget } from '../../session/mobile-session-route'
 import { openMobileNativeChatFileTap } from '../../session/native-chat/visual/mobile-native-chat-open-file'
@@ -22,6 +23,7 @@ type MobileFileTapHandlerOptions<T extends FileTapSessionTab> = {
   activeHandleRef: MutableRefObject<string | null>
   terminalCwdRef: MutableRefObject<Map<string, string>>
   openBrowser: (url: string) => void
+  openHtml?: HtmlOpener | null
   fetchSessionTabs: () => Promise<void>
   getSessionTabs: () => readonly T[]
   getActiveSessionTabId: () => string | null
@@ -51,6 +53,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
     nativeChatSessionId,
     structuredAttachments,
     openBrowser,
+    openHtml,
     scheduleDelayedAction,
     reportChatTapFailure,
     switchSessionTab,
@@ -80,6 +83,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
       nativeChatSessionId,
       structuredAttachments,
       openBrowser,
+      openHtml,
       scheduleDelayedAction,
       reportChatTapFailure,
       switchSessionTab,
@@ -100,6 +104,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
     nativeChatSessionId,
     structuredAttachments,
     openBrowser,
+    openHtml,
     router,
     scheduleDelayedAction,
     reportChatTapFailure,
@@ -132,6 +137,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
         candidates,
         pushPreviewRoute: (href) => routerRef.current.push(href),
         openBrowser: current.openBrowser,
+        openHtml: current.openHtml,
         triggerOpenFeedback: triggerSelection,
         fetchSessionTabs: current.fetchSessionTabs,
         getSessionTabs: current.getSessionTabs,
@@ -202,6 +208,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
           )
         ),
       openBrowser: current.openBrowser,
+      openHtml: current.openHtml,
       triggerOpenFeedback: triggerSelection,
       fetchSessionTabs: current.fetchSessionTabs,
       getSessionTabs: current.getSessionTabs,
