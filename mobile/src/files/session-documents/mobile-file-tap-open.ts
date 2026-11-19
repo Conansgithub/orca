@@ -5,6 +5,7 @@ import { filesystemPathToFileUri } from '../../../../src/shared/file-links/file-
 import { translate as t } from '../../i18n/mobile-i18n'
 import { createMobileFilePreviewHref } from '../preview/mobile-file-preview-route'
 import { classifyMobileArtifact } from '../preview/mobile-artifact-kind'
+import type { HtmlOpener } from '../../platform/html-opener'
 import { fileTapOpenRun } from './mobile-file-tap-operations'
 import { terminalArtifactPathResolve as fileTapPathResolve } from '../preview/mobile-file-preview-operations'
 import { mapWithConcurrency } from '../../../../src/shared/concurrency/map-with-concurrency'
@@ -46,6 +47,7 @@ export type OpenMobileFileTapOptions<T extends FileTapSessionTab> = {
   candidates: readonly ParsedFileLinkLocation[]
   pushPreviewRoute: (href: ReturnType<typeof createMobileFilePreviewHref>) => void
   openBrowser: (url: string) => void
+  openHtml?: HtmlOpener | null
   triggerOpenFeedback: () => void
   fetchSessionTabs: () => Promise<void>
   getSessionTabs: () => readonly T[]
@@ -284,6 +286,18 @@ async function openResolvedMobileFileTap<T extends FileTapSessionTab>(
   if (resolvedWorktreeId !== options.worktreeId || target.line !== null || target.column !== null) {
     pushWorktreePreview()
     return
+  }
+  // Fork (Conansgithub/orca): the phone's own viewer scrolls smoothly; a desktop browser tab reaches the phone as a frame stream.
+  if (classifyMobileArtifact(openedPath) === 'html' && options.openHtml) {
+    const shown = await options
+      .openHtml({ worktreeId: resolvedWorktreeId, relativePath: openedPath })
+      .then(
+        () => true,
+        () => false
+      )
+    if (shown) {
+      return
+    }
   }
   if (
     classifyMobileArtifact(openedPath) === 'html' &&
