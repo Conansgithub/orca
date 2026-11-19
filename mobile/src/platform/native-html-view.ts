@@ -2,7 +2,7 @@
 // WebView that loads it from the loopback file server, so its styles, scripts and images load as on the desktop.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router'
-import { getRuntimePathBasename } from '../../../src/shared/cross-platform-path'
+import { getRuntimePathBasename } from '../../../src/shared/file-access/cross-platform-path'
 import {
   htmlViewParamsSchema,
   type BridgeHtmlOpenParams
