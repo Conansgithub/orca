@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { readOpenLinkParams, requestOpenLink, subscribeOpenLinks, type OpenLink } from './open-links'
+import {
+  readOpenLinkParams,
+  requestOpenLink,
+  subscribeOpenLinks,
+  type OpenLink
+} from './open-links'
 
 describe('open links', () => {
   it('reads host and worktree, keeps optional pane and execution host', () => {
-    expect(readOpenLinkParams({ host: 'qYM-rkrOGxdIu125', worktree: 'repo::/w a', pane: 'tab:1' })).toEqual({
+    expect(
+      readOpenLinkParams({ host: 'qYM-rkrOGxdIu125', worktree: 'repo::/w a', pane: 'tab:1' })
+    ).toEqual({
       hostFingerprint: 'qYM-rkrOGxdIu125',
       worktreeId: 'repo::/w a',
       paneKey: 'tab:1'

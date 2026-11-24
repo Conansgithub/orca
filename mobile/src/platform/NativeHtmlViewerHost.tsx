@@ -63,7 +63,7 @@ export function NativeHtmlViewerHost() {
           <Pressable
             onPress={close}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close', 'Close')}
             hitSlop={12}
           >
             <X size={22} color={colors.textPrimary} />

@@ -20,7 +20,14 @@ export default function OpenLinkScreen() {
   }, [])
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgBase }}>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.bgBase
+      }}
+    >
       <ActivityIndicator size="large" color={colors.textSecondary} />
     </View>
   )
