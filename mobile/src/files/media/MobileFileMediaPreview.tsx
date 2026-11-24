@@ -178,7 +178,6 @@ function MediaDownload({ media, client, title, refreshTerminalArtifactSource }: 
       sink?.dispose()
     }
     // getFileUrl is recreated with the verbs object; a new one must not restart a playing stream.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, mediaKey, mediaPath, mimeType, isImage, attempt])
   if (!client) {
     return (

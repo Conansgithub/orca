@@ -17,6 +17,7 @@ import {
 import { createNativeHtmlViewer } from './native-html-view'
 
 const params = { worktreeId: 'wt', relativePath: 'research/plan.packed.html' }
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the viewer only checks the client is present; every read is stubbed.
 const client = {} as RpcClient
 
 describe('native HTML viewer server (fork)', () => {

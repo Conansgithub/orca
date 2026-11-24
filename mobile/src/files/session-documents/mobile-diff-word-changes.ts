@@ -19,6 +19,7 @@ function sideOf(line: { kind?: string }): MobileDiffWordSide | null {
     case 'removed':
     case 'del':
       return 'delete'
+    case undefined:
     default:
       return null
   }
