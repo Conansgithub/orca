@@ -256,22 +256,21 @@ function ServedImagePreview(props: {
 }) {
   const t = useMobileTranslation()
   const getFileUrl = useFileUrlGetter()
-  const [uri, setUri] = useState<string | null | 'failed'>(null)
+  const [uri, setUri] = useState<string | null | false>(null)
   useEffect(() => {
     let current = true
     if (!getFileUrl) {
-      setUri('failed')
+      setUri(false)
       return
     }
     getFileUrl({ worktreeId: props.worktreeId, relativePath: props.relativePath })
       .then((url) => current && setUri(url))
-      .catch(() => current && setUri('failed'))
+      .catch(() => current && setUri(false))
     return () => {
       current = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.worktreeId, props.relativePath])
-  if (uri === 'failed') {
+  if (uri === false) {
     return props.fallback
   }
   if (uri === null) {
@@ -286,7 +285,7 @@ function ServedImagePreview(props: {
     <View style={styles.imageContainer}>
       <MobilePanZoomImage
         uri={uri}
-        onError={() => setUri('failed')}
+        onError={() => setUri(false)}
         label={t('files.filePreviewBody.imageLabel', '{{title}} image', { title: props.title })}
       />
     </View>
@@ -311,7 +310,6 @@ function HtmlFilePreview({
       openFull?.()
     }
     // Once per file: re-renders recreate openFull but must not reopen a viewer the user closed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOpen, worktreeId, relativePath])
   return <MobileHtmlPreview {...preview} onOpenFull={openFull} />
 }

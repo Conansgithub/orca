@@ -96,13 +96,19 @@ export async function fileServerUrl(
   const token = Buffer.from(ExpoCrypto.getRandomBytes(16)).toString('hex')
   scopes.set(token, scope)
   if (scopes.size > MAX_SCOPES) {
-    scopes.delete(scopes.keys().next().value as string)
+    const oldest = scopes.keys().next()
+    if (!oldest.done) {
+      scopes.delete(oldest.value)
+    }
   }
   return `http://${token}.localhost:${port}/${encodeWorkspacePath(relativePath)}`
 }
 
 async function serve({ id, method, target, headers }: FileServerRequest): Promise<void> {
-  const server = OrcaFileServer as NonNullable<typeof OrcaFileServer>
+  const server = OrcaFileServer
+  if (!server) {
+    return
+  }
   let answered = false
   const head = (status: number, fields: Record<string, string>) => {
     answered = true
@@ -130,12 +136,13 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
     if (!resolved) {
       return void (await refuse(404))
     }
-    if (resolved.kind === 'absolute' && fileServerContentType(resolved.path)) {
+    const assetType = resolved.kind === 'absolute' ? fileServerContentType(resolved.path) : null
+    if (resolved.kind === 'absolute' && assetType) {
       const asset = { worktree: `id:${scope.worktreeId}`, path: resolved.path }
       const first = await readPageAsset(rpc, asset, 0)
       if (first) {
         const sent = await head(200, {
-          'Content-Type': fileServerContentType(resolved.path) as string,
+          'Content-Type': assetType,
           'X-Content-Type-Options': 'nosniff',
           'Content-Length': String(first.size)
         })
