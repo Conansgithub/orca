@@ -13,6 +13,7 @@ describe('pairMobileDiffReviewRows', () => {
       { kind: 'add', text: 'x', newLineNumber: 3 },
       { kind: 'add', text: 'y', newLineNumber: 4 }
     ]
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: pairing only carries the thread through; no field is read.
     const thread = { threadId: 't1' } as MobileDiffReviewThread
     const rows = buildMobileDiffReviewRows(lines, new Set(), new Set(), new Map([[3, [thread]]]))
     const shown = pairMobileDiffReviewRows(rows).map((row) =>

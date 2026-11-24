@@ -54,7 +54,8 @@ export function tokenFromHost(host: string | undefined): string | null {
 }
 
 export function tokenFromHeader(value: string | undefined): string | null {
-  return /^[0-9a-f]{32}$/i.test(value ?? '') ? (value as string).toLowerCase() : null
+  const match = /^[0-9a-f]{32}$/i.exec(value ?? '')
+  return match ? match[0].toLowerCase() : null
 }
 
 export type ResolvedTarget =
