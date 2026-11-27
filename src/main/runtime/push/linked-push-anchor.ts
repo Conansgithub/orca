@@ -18,7 +18,7 @@ export function storeDevicePushRegistration(
     const stored = registry.setPushRegistration(input.deviceId, {
       registrationId,
       filter: input.filter,
-      expiresAt: Date.now() + 7 * 24 * 60 * 60_000,
+      expiresAt: Date.now() + 365 * 24 * 60 * 60_000,
       tokenDigest: mobilePushTokenDigest(input)
     })
     // False means the device was removed or left mobile scope while the gateway call was in flight.
