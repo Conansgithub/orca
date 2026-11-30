@@ -177,7 +177,7 @@ export function MobileHomeDesktopRow(props: {
         <Text style={styles.subtitle} numberOfLines={connected ? 1 : 2}>
           <Text style={{ color: statusColor }}>{statusLine}</Text>
           {/* Fork (Conansgithub/orca): which way the phone reached it, so a slow session is explained at a glance. */}
-          {connected ? ` · ${mobileConnectionPathLabel(props.path)}` : ''}
+          {connected ? ` · ${mobileConnectionPathLabel(props.path, t)}` : ''}
           {display.machineLine ? ` · ${display.machineLine}` : ''}
         </Text>
         {details.map((line) => (
