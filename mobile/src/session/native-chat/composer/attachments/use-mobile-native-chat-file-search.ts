@@ -45,7 +45,7 @@ const WHOLE_WORKSPACE: WorkspaceInventoryParameters = {}
 export function useMobileNativeChatFileSearch(args: {
   client: RpcClient | null
   worktreeId: string
-  /** How many paths to rank (the host takes at most 32); the `@` menu shows a few, Files more. */
+  /** How many paths to rank (the fork host takes at most 200, a stock one 32); the `@` menu shows a few, Files more. */
   limit?: number
   /** How long a query's answer is reused; the `@` menu keeps it while it is open. */
   maxAgeMs?: number

@@ -56,8 +56,9 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../theme/themed-styles'
 
 const ROOT = { relativePath: '' }
-// The most the host's search returns, best first.
-const SEARCH_RESULT_LIMIT = 32
+// Fork (Conansgithub/orca): FILE_PATH_SEARCH_MAX_LIMIT, the most the fork desktop's search returns, best first.
+// shortcut: a stock desktop refuses more than 32, so Files search shows nothing there; fall back if phones pair with one.
+const SEARCH_RESULT_LIMIT = 200
 // As long as the host keeps its own file list, so files an agent just made turn up.
 const SEARCH_MAX_AGE_MS = 30_000
 const NO_FOLDERS: ReadonlySet<string> = new Set()

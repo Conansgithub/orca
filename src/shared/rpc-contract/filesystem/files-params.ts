@@ -12,13 +12,16 @@ export const FilePathsExist = lazyZodSchema(() =>
   })
 )
 
+/** Fork (Conansgithub/orca): the phone's Files search asks for up to this many paths. */
+export const FILE_PATH_SEARCH_MAX_LIMIT = 200
+
 export const FilePathSearch = lazyZodSchema(() =>
   WorktreeSelector.extend({
     allowLegacyIncludeIgnored: z.boolean().optional(),
     includeIgnored: z.boolean().optional(),
     followSymlinks: z.boolean().optional(),
     query: z.string().max(QUICK_OPEN_REMOTE_QUERY_MAX_CODE_UNITS).default(''),
-    limit: z.number().int().positive().max(32).default(16),
+    limit: z.number().int().positive().max(FILE_PATH_SEARCH_MAX_LIMIT).default(16),
     excludePaths: z.array(z.string()).optional(),
     mode: z.literal('quick-open').optional()
   })
