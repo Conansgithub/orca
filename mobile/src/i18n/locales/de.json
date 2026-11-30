@@ -2600,7 +2600,6 @@
       "openComputerAccountsHint": "Öffnet die Konten dieses Desktops"
     },
     "activeAgents": {
-      "heading": "Aktiv",
       "seeAll": "Alle Agenten anzeigen",
       "needsYou": "Braucht dich",
       "working": "In Arbeit",
