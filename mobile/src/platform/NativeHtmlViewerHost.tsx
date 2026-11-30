@@ -8,7 +8,8 @@ import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { X } from 'lucide-react-native'
 import { MobileFilePreviewSourceText } from '../files/preview/MobileFilePreviewSourceText'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { colors, spacing } from '../theme/mobile-theme'
+import { spacing } from '../theme/mobile-theme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import {
   keepsHtmlNavigationInside,
   presentHtmlPage,
@@ -20,6 +21,7 @@ type ViewerMode = 'page' | 'static' | 'source'
 
 export function NativeHtmlViewerHost() {
   const t = useMobileTranslation()
+  const colors = useMobileColors()
   const [page, setPage] = useState<HtmlPage | null>(null)
   // Kept per file, so the next file opens on its live page.
   const [chosen, setChosen] = useState<{ key: string; mode: ViewerMode } | null>(null)
@@ -140,6 +142,7 @@ export function NativeHtmlViewerHost() {
 }
 
 function HtmlSource({ title, read }: { title: string; read: () => Promise<string> }) {
+  const colors = useMobileColors()
   const [text, setText] = useState<{ content: string } | { error: string } | null>(null)
   useEffect(() => {
     let live = true

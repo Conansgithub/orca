@@ -254,6 +254,7 @@ function ServedImagePreview(props: {
   title: string
   fallback: ReactElement
 }) {
+  const styles = useThemedStyles(filePreviewStylesSheet)
   const t = useMobileTranslation()
   const getFileUrl = useFileUrlGetter()
   const [uri, setUri] = useState<string | null | false>(null)
