@@ -2609,7 +2609,6 @@
       "openComputerAccountsHint": "このデスクトップのアカウントを開きます"
     },
     "activeAgents": {
-      "heading": "アクティブ",
       "seeAll": "すべての Agent を表示",
       "needsYou": "対応待ち",
       "working": "作業中",
