@@ -6,11 +6,13 @@ import { Copy, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useClipboardWriter } from '../platform/clipboard/clipboard'
 import { triggerError, triggerSuccess } from '../platform/haptics/haptics'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { spacing, typography } from '../theme/mobile-theme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { presentTerminalText, setTerminalTextPresenter } from './terminal-text-view'
 
 export function TerminalTextViewHost() {
   const t = useMobileTranslation()
+  const colors = useMobileColors()
   const clipboard = useClipboardWriter()
   const [text, setText] = useState<string | null>(null)
   useEffect(() => {

@@ -6,9 +6,8 @@ import {
   type MobilePreviewMode
 } from './preview/documents/MobilePreviewSourceTabs'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { colors, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing, typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { parseDelimitedTable, TABLE_MAX_COLUMNS, TABLE_MAX_ROWS } from './mobile-delimited-table'
 
 const CELL_WIDTH = 132
@@ -22,7 +21,7 @@ export function MobileDelimitedTablePreview({
   delimiter: ',' | '\t'
   renderSource: () => ReactNode
 }) {
-  useMobileColorScheme()
+  const tableStyles = useThemedStyles(tableStylesSheet)
   const t = useMobileTranslation()
   const [mode, setMode] = useState<MobilePreviewMode>('preview')
   const table = useMemo(() => parseDelimitedTable(content, delimiter), [content, delimiter])
@@ -77,7 +76,7 @@ export function MobileDelimitedTablePreview({
 
 const styles = StyleSheet.create({ container: { flex: 1 } })
 
-const tableStyles = themedStyleSheet(() => ({
+const tableStylesSheet = themedStyleSheet((colors) => ({
   scroll: { flex: 1, backgroundColor: colors.bgBase },
   note: { color: colors.textSecondary, fontSize: 12, padding: spacing.md },
   row: {

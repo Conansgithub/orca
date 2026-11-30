@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { colors } from '../src/theme/mobile-theme'
+import { useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { readOpenLinkParams, requestOpenLink } from '../src/navigation/open-links'
 
 // Fork addition: target of orca://open links; see src/navigation/open-links.ts.
 export default function OpenLinkScreen() {
+  const colors = useMobileColors()
   const router = useRouter()
   const params = useLocalSearchParams()
 
