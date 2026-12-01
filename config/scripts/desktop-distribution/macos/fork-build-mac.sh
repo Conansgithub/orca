@@ -4,12 +4,11 @@
 set -eu
 cd "$(dirname "$0")/../../../.."
 export CSC_NAME="${CSC_NAME:-Orca Fork Local Signing}"
+# Older Node lacks node:sqlite in builtinModules, so packaging rejects the main bundle only at the very end.
+node -e 'if (+process.versions.node.split(".")[0] < 24) { console.error("fork-build-mac.sh needs Node 24, found " + process.version); process.exit(1) }'
 if [ "${FULL:-1}" = 1 ]; then
   pnpm run build:desktop
-  pnpm run build:computer-macos
-  pnpm run build:keyboard-layout-macos
-  pnpm run build:process-footprint-macos
-  pnpm run build:notification-status-macos
+  pnpm run build:native
   pnpm run ensure:electron-runtime
 fi
 IDENTITY=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; const i = getLocalBuildIdentity(); console.log(i.commit + ' ' + i.version)")
