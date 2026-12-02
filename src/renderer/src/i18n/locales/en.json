@@ -32951,6 +32951,51 @@
         "keep": "Cancel",
         "confirm": "Set Waiting"
       },
+      "outputs": {
+        "title": "Outputs",
+        "kind": {
+          "design": "Design",
+          "report": "Report",
+          "handtest": "Hand test",
+          "screenshot": "Screenshot",
+          "log": "Log",
+          "pr": "PR",
+          "link": "Link",
+          "other": "File"
+        },
+        "source": {
+          "comment": "Comment attachment",
+          "link": "Links",
+          "commit": "Commit",
+          "mention": "Named in a comment",
+          "report": "Worker report"
+        },
+        "versions": "{{count}} versions",
+        "changedAt": "changed {{when}}",
+        "missing": "file is gone",
+        "step": {
+          "linked": "Added to the links",
+          "unknown": "In the links",
+          "commit": "Committed: {{subject}}",
+          "modified": "Last changed"
+        },
+        "details": {
+          "step": "Step",
+          "versions": "Versions",
+          "attachedThis": "The comment attached this version",
+          "moreVersions": "{{count}} earlier versions",
+          "sources": "Found in"
+        },
+        "day": {
+          "unknown": "Time unknown"
+        },
+        "extras": {
+          "hide": "Hide the commit’s other documents",
+          "show": "{{count}} more documents its commit added"
+        },
+        "showEarlier": "Show {{count}} earlier steps",
+        "showCommitOnly": "Show {{count}} steps with only documents their commits added"
+      },
       "chatDeletedFallback": "Original chat was deleted. Opens Home Chat.",
       "assignee": {
         "you": "You",

@@ -31,6 +31,7 @@ import { BOTS_ITEM_WAITING_CAPABILITY } from '../../../../../shared/bot-runtime-
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
 import { cn } from '@/lib/class-names'
 import { BOT_ITEM_GUTTER } from './bot-item-gutter'
+import { BotItemOutputs } from './outputs/BotItemOutputs'
 
 export function BotItemHeader({
   bot,
@@ -117,6 +118,7 @@ export function BotItemHeader({
         ) : null}
       </div>
       <BotItemLinkChips bot={bot} links={item.links} chat={chatTitle} />
+      <BotItemOutputs bot={bot} item={item} />
     </div>
   )
 }
