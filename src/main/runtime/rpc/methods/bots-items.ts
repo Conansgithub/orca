@@ -33,6 +33,7 @@ import { defineMethod, type RpcContext } from '../core'
 import { itemsAccess, itemsReader, itemsWriter } from './bots-items-caller'
 import { assertItemsOfBot, ownerActor } from './bots-items-owner-person'
 import { BOT_ITEMS_OWNER_METHODS } from './bots-items-owner-methods'
+import { BOT_ITEM_OUTPUTS_METHODS } from './bots-items-owner-outputs'
 import { BOT_ITEMS_WRITE_METHODS } from './bots-items-write-methods'
 import {
   botNamed,
@@ -289,6 +290,7 @@ export const BOT_ITEMS_METHODS = [
   REASSIGN,
   ...BOT_ITEMS_OWNER_METHODS,
   OWNER_REASSIGN,
+  ...BOT_ITEM_OUTPUTS_METHODS,
   LIST,
   SHOW
 ]
