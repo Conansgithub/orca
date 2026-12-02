@@ -232,6 +232,7 @@ import {
   ConnectorConnectWait
 } from './bots-connector-setup-params'
 import { BotImportDoneCard, BotImportPlanCard, BotImportSources } from './bots-import-params'
+import { BotItemsOwnerOutputs } from './bots-item-outputs-params'
 import {
   BotItemsAdd,
   BotItemsCancel,
@@ -1504,6 +1505,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.items.owner.list': BotItemsOwnerList,
   'bots.items.owner.mark': BotItemsOwnerMark,
   'bots.items.owner.opened': BotItemsOwnerOpened,
+  'bots.items.owner.outputs': BotItemsOwnerOutputs,
   'bots.items.owner.reassign': BotItemsOwnerReassign,
   'bots.items.owner.show': BotItemsOwnerShow,
   'bots.items.owner.snooze': BotItemsOwnerSnooze,
