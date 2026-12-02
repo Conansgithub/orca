@@ -31232,7 +31232,52 @@
         "pick": "负责人：{{name}}",
         "paused": "已暂停"
       },
-      "commentTextLimit": "评论最多可包含 {{max}} 个字符。请精简后重试。"
+      "commentTextLimit": "评论最多可包含 {{max}} 个字符。请精简后重试。",
+      "outputs": {
+        "title": "工件",
+        "kind": {
+          "design": "设计稿",
+          "report": "报告",
+          "handtest": "手测清单",
+          "screenshot": "截图",
+          "log": "日志",
+          "pr": "PR",
+          "link": "链接",
+          "other": "文件"
+        },
+        "source": {
+          "comment": "评论附件",
+          "link": "链接区",
+          "commit": "提交",
+          "mention": "评论里提到",
+          "report": "worker 报告"
+        },
+        "versions": "{{count}} 版",
+        "changedAt": "{{when}} 改过",
+        "missing": "文件已不在",
+        "step": {
+          "linked": "挂到链接区",
+          "unknown": "在链接区",
+          "commit": "提交：{{subject}}",
+          "modified": "最后修改"
+        },
+        "details": {
+          "step": "哪一步",
+          "versions": "版本",
+          "attachedThis": "评论附件是这一版",
+          "moreVersions": "更早的 {{count}} 版",
+          "sources": "出现在"
+        },
+        "day": {
+          "unknown": "时间不明"
+        },
+        "extras": {
+          "hide": "收起提交里的其他文档",
+          "show": "提交里还新加了 {{count}} 个文档"
+        },
+        "showEarlier": "显示更早的 {{count}} 步",
+        "showCommitOnly": "显示只有提交文档的 {{count}} 步"
+      }
     },
     "usageLimit": {
       "continuesAt": "将于 {{time}} 继续",
