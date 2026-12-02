@@ -59,10 +59,10 @@ describe('RelayReconnectController offline backoff', () => {
     return waited
   }
 
-  it('backs a passive held host off to a 60 s worst case', () => {
+  it('backs a passive held host off to a 5 s worst case', () => {
     const { reconnect, onRetry } = controller()
     const waits = Array.from({ length: 7 }, () => waitBeforeRetry(reconnect, onRetry))
-    expect(waits).toEqual([10_000, 20_000, 40_000, 60_000, 60_000, 60_000, 60_000])
+    expect(waits).toEqual([4_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000])
   })
 
   describe('1001 close', () => {
@@ -194,7 +194,7 @@ describe('RelayReconnectController offline backoff', () => {
     expect(reconnect.blocksUntilFreshCredential()).toBe(true)
     reconnect.handleDemand(downLogical)
     expect(reconnect.blocksUntilFreshCredential()).toBe(true)
-    expect(waitBeforeRetry(reconnect, onRetry)).toBeLessThanOrEqual(10_000)
+    expect(waitBeforeRetry(reconnect, onRetry)).toBeLessThanOrEqual(4_000)
   })
 
   it('a reset during an in-flight dial makes its failure book the short wait', () => {
@@ -202,7 +202,7 @@ describe('RelayReconnectController offline backoff', () => {
     // The dial that is in flight now; the supervisor's mutex swallows the reset's own retry.
     onRetry.mockClear()
     reconnect.restartBackoff()
-    expect(waitBeforeRetry(reconnect, onRetry)).toBeLessThanOrEqual(10_000)
+    expect(waitBeforeRetry(reconnect, onRetry)).toBeLessThanOrEqual(4_000)
   })
 
   it('a holder returning inside the demand throttle still gets its retry', () => {
@@ -233,13 +233,13 @@ describe('RelayReconnectController offline backoff', () => {
   })
 
   for (const [name, trigger] of Object.entries(RESET_TRIGGERS)) {
-    it(`${name} dials at once and restarts the backoff at 5 s`, () => {
+    it(`${name} dials at once and restarts the backoff at 2 s`, () => {
       const { reconnect, onRetry } = backedOff()
       const before = onRetry.mock.calls.length
       trigger(reconnect)
       expect(onRetry.mock.calls.length).toBe(before + 1)
       expect(reconnect.deferral()).toBeNull()
-      expect(waitBeforeRetry(reconnect, onRetry)).toBe(10_000)
+      expect(waitBeforeRetry(reconnect, onRetry)).toBe(4_000)
     })
 
     it(`${name} never dials ahead of a director Retry-After`, () => {
