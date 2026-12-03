@@ -2791,6 +2791,7 @@
       "openComputerAccountsHint": "이 데스크톱의 계정을 엽니다"
     },
     "activeAgents": {
+      "heading": "활성",
       "seeAll": "모든 에이전트 보기",
       "needsYou": "확인 필요",
       "working": "작업 중",
