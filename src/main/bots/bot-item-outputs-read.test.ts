@@ -5,7 +5,7 @@ import {
   mkdtempSync,
   realpathSync,
   rmSync,
-  statSync,
+  utimesSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -70,9 +70,11 @@ it('merges an attachment into the file it copies, keeps same-named files apart, 
   const loose = join(root, 'loose', 'notes.md')
   mkdirSync(join(loose, '..'))
   writeFileSync(loose, 'notes\n')
+  const looseModified = new Date('2026-12-01T09:00:00Z')
+  utimesSync(loose, looseModified, looseModified)
 
   // Linked after every commit and edit above.
-  const at = Date.now() + 86_400_000
+  const at = Date.parse('2026-12-02T00:00:00Z')
   const item = makeTestBotItem(31, {
     links: [
       { kind: 'file', ref: report },
@@ -115,7 +117,7 @@ it('merges an attachment into the file it copies, keeps same-named files apart, 
   expect(other.step).toMatchObject({ kind: 'commit', text: 'step two' })
   const noRepo = outputs.find((output) => output.path === loose)!
   expect(noRepo.commits).toEqual([])
-  expect(noRepo.updatedAt).toBe(Math.round(statSync(loose).mtimeMs))
+  expect(noRepo.updatedAt).toBe(looseModified.getTime())
   expect(noRepo.at).toBe(noRepo.updatedAt)
   expect(noRepo.step).toMatchObject({ kind: 'modified' })
 })
