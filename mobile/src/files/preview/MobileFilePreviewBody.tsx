@@ -186,6 +186,7 @@ export function MobileFilePreviewBody({
       <HtmlFilePreview
         worktreeId={options.worktreeId}
         relativePath={options.relativePath}
+        lineTargeted={Boolean(options.lineColumn?.line)}
         html={content}
         mode={options.previewMode}
         notice={notice}
@@ -298,14 +299,16 @@ function ServedImagePreview(props: {
 function HtmlFilePreview({
   worktreeId,
   relativePath,
+  lineTargeted,
   ...preview
-}: MobileHtmlPreviewProps & { worktreeId?: string; relativePath: string }) {
+}: MobileHtmlPreviewProps & { worktreeId?: string; relativePath: string; lineTargeted: boolean }) {
   const openHtml = useHtmlOpener()
   const openFull =
     openHtml && worktreeId
       ? () => void openHtml({ worktreeId, relativePath }).catch(() => {})
       : undefined
-  const autoOpen = preview.initialMode !== 'source' && openFull !== undefined
+  // A line-targeted open lands on Source, so it stays on the page.
+  const autoOpen = !lineTargeted && openFull !== undefined
   useEffect(() => {
     if (autoOpen) {
       openFull?.()

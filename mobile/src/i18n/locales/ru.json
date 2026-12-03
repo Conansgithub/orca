@@ -2726,6 +2726,7 @@
       "tasks": "Задачи"
     },
     "activeAgents": {
+      "heading": "Активные",
       "seeAll": "Показать всех агентов",
       "needsYou": "Ждут вас",
       "working": "В работе",
