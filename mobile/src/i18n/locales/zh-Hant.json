@@ -2607,6 +2607,7 @@
       "openComputerAccountsHint": "開啟這台電腦的帳戶"
     },
     "activeAgents": {
+      "heading": "進行中",
       "seeAll": "查看所有代理程式",
       "needsYou": "需要你",
       "working": "進行中",
