@@ -2970,6 +2970,7 @@
       "openComputerAccountsHint": "Ouvre les comptes de cet ordinateur"
     },
     "activeAgents": {
+      "heading": "Actifs",
       "seeAll": "Voir tous les agents",
       "needsYou": "Vous attend",
       "working": "En cours",
