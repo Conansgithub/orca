@@ -1,10 +1,8 @@
 import type { ParsedFileLinkLocation } from '../../../../src/shared/file-links/file-link-location'
 import type { RuntimeNativeChatFileContext } from '../../../../src/shared/native-chat/file-access/native-chat-file-context'
 import type { RuntimeTerminalPathResolution } from '../../../../src/shared/terminal/runtime-terminal-file-path'
-import { filesystemPathToFileUri } from '../../../../src/shared/file-links/file-uri-path'
 import { createMobileFilePreviewHref } from '../preview/mobile-file-preview-route'
-import { classifyMobileArtifact } from '../preview/mobile-artifact-kind'
-import type { HtmlOpener } from '../../platform/html-opener'
+import { openTappedHtml, type FileTapHtmlOpen } from './mobile-file-tap-html-open'
 import { fileTapOpenRun } from './mobile-file-tap-operations'
 import { terminalArtifactPathResolve as fileTapPathResolve } from '../preview/mobile-file-preview-operations'
 import { mapWithConcurrency } from '../../../../src/shared/concurrency/map-with-concurrency'
@@ -34,7 +32,7 @@ export type MobileFileTapFailure = {
   message?: string
 }
 
-export type OpenMobileFileTapOptions<T extends FileTapSessionTab> = {
+export type OpenMobileFileTapOptions<T extends FileTapSessionTab> = FileTapHtmlOpen & {
   client: UnvalidatedRpcRequestPort
   hostId: string
   worktreeId: string
@@ -45,8 +43,6 @@ export type OpenMobileFileTapOptions<T extends FileTapSessionTab> = {
   // Every reading of the tapped text; like desktop, the longest that exists opens.
   candidates: readonly ParsedFileLinkLocation[]
   pushPreviewRoute: (href: ReturnType<typeof createMobileFilePreviewHref>) => void
-  openBrowser: (url: string) => void
-  openHtml?: HtmlOpener | null
   triggerOpenFeedback: () => void
   fetchSessionTabs: () => Promise<void>
   getSessionTabs: () => readonly T[]
@@ -284,24 +280,7 @@ async function openResolvedMobileFileTap<T extends FileTapSessionTab>(
     pushWorktreePreview()
     return
   }
-  // Fork (Conansgithub/orca): the phone's own viewer scrolls smoothly; a desktop browser tab reaches the phone as a frame stream.
-  if (classifyMobileArtifact(openedPath) === 'html' && options.openHtml) {
-    const shown = await options
-      .openHtml({ worktreeId: resolvedWorktreeId, relativePath: openedPath })
-      .then(
-        () => true,
-        () => false
-      )
-    if (shown) {
-      return
-    }
-  }
-  if (
-    classifyMobileArtifact(openedPath) === 'html' &&
-    resolved.openTarget?.kind === 'worktree-file' &&
-    resolved.openTarget.provider === 'local'
-  ) {
-    options.openBrowser(filesystemPathToFileUri(resolved.openTarget.absolutePath))
+  if (await openTappedHtml(options, resolved, resolvedWorktreeId, openedPath)) {
     return
   }
   const openResponse = await fileTapOpenRun.request(
