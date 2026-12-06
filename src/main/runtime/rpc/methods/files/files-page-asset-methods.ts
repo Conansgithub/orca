@@ -7,6 +7,7 @@ export const FILE_PAGE_ASSET_METHODS = [
   defineMethod({
     name: 'files.readPageAsset',
     permission: 'workspace',
+    share: 'not-shared',
     params: PageAssetChunkRead,
     handler: async (params) => readPageAssetChunk(params.path, params.offset, params.length)
   })

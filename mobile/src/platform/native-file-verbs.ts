@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo } from 'react'
 import { parseExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import type { MobileFilePreviewRouteParams } from '../files/preview/mobile-file-preview-route'
-import type { BridgeHtmlOpenParams } from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
+import type { BridgeHtmlOpenParams } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
 import { useNativeDeviceVerbs, type NativeDeviceVerb } from './use-native-device-verbs'
 import { useNativeHtmlViewer } from './native-html-view'
 import { useNativeFileUrls } from './native-file-url'

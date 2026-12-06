@@ -3,6 +3,7 @@ import { MobileEndpointSupervisor } from './mobile-endpoint-supervisor'
 import type { MobileEndpointSupervisorDependencies } from './mobile-endpoint-supervisor-contract'
 import type { ConnectionState } from './connection-state'
 import type { MobileConnectionPath } from './stable-logical-rpc-client'
+import { RELAY_BACKGROUND_GRACE_MS } from '../relay/mobile-relay-background-grace'
 import {
   FakeLogicalClient,
   FakeRelaySession,
@@ -380,7 +381,7 @@ describe('LAN preference on the network where LAN last worked', () => {
       await vi.advanceTimersByTimeAsync(20_000)
       expect(h.logical.getActivePath()).toBe('relay')
       h.supervisor.setForeground(false)
-      await vi.advanceTimersByTimeAsync(40_000)
+      await vi.advanceTimersByTimeAsync(RELAY_BACKGROUND_GRACE_MS + 10_000)
       expect(h.logical.getState()).toBe('disconnected')
 
       const relayDials = h.openRelay.mock.calls.length
