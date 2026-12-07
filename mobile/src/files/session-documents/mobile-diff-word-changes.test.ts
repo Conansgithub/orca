@@ -7,7 +7,7 @@ const line = (kind: string, text: string) => ({
   text,
   segments: [{ text, kind: 'plain' as const }]
 })
-const changedText = (segments: { text: string; changed?: string }[]) =>
+const changedText = (segments: { text: string; changed?: string | boolean }[]) =>
   segments.filter((segment) => segment.changed).map((segment) => segment.text)
 
 describe('markMobileDiffWordChanges', () => {
