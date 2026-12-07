@@ -123,7 +123,8 @@ describe('Relay recovery on a connectivity handoff', () => {
   it('keeps the ordinary backoff for a host whose last answer was HOST_OFFLINE', () => {
     const { reconnect, dials } = host(hostOffline)
     handoff(reconnect)
-    vi.advanceTimersByTime(15_000)
+    // Fork (Conansgithub/orca): offline desktop retry ceiling is 5 s (upstream 60 s), so verify within 4 s.
+    vi.advanceTimersByTime(4_000)
     expect(dials()).toBe(0)
     expect(reconnect.deferral()).toMatchObject({ reason: 'cooldown' })
   })
@@ -142,7 +143,8 @@ describe('Relay recovery on a connectivity handoff', () => {
     vi.advanceTimersByTime(0)
     expect(dials() - before).toBe(1)
     // That one dial failing books the escalated wait again, not another immediate dial.
-    vi.advanceTimersByTime(9_000)
+    // Fork (Conansgithub/orca): relay backoff ceiling is 8 s (upstream 30 s), so check inside 7 s.
+    vi.advanceTimersByTime(7_000)
     expect(dials() - before).toBe(1)
   })
 
@@ -181,7 +183,8 @@ describe('Relay recovery on a connectivity handoff', () => {
       vi.advanceTimersByTime(500)
     }
     expect(dials()).toBeGreaterThanOrEqual(3)
-    expect(dials()).toBeLessThanOrEqual(4)
+    // Fork (Conansgithub/orca): 8 s relay backoff ceiling adds ordinary retries within 30 s, still bounded (vs 60 flaps).
+    expect(dials()).toBeLessThanOrEqual(6)
   })
 
   it('teardown cancels a pending trailing dial', () => {
@@ -225,18 +228,23 @@ describe('Relay recovery on a connectivity handoff', () => {
       vi.advanceTimersByTime(400)
     }
     expect(dials()).toBe(1)
-    vi.advanceTimersByTime(RELAY_HANDOFF_REDIAL_WINDOW_MS)
-    expect(dials()).toBe(2)
+    expect(reconnect.failureCount.handoffs.trailingPending).toBe(true)
+    // Fork (Conansgithub/orca): ordinary 8 s relay backoff fires once before the 10 s handoff window ends.
+    vi.advanceTimersByTime(RELAY_HANDOFF_REDIAL_WINDOW_MS - 2_000 - 1)
+    const beforeTrailing = dials()
+    vi.advanceTimersByTime(1)
+    expect(reconnect.failureCount.handoffs.trailingPending).toBe(false)
+    expect(dials()).toBe(beforeTrailing + 1)
   })
 
-  it('sustained flapping for 30 s gives a host at most four dials', () => {
+  it('sustained flapping for 30 s gives a host at most eight dials under fork 8 s backoff', () => {
     const { reconnect, dials } = host()
     for (let elapsed = 0; elapsed < 30_000; elapsed += 500) {
       handoff(reconnect, elapsed % 1_000 === 0 ? 'wifi' : 'cellular', 2)
       vi.advanceTimersByTime(500)
     }
     expect(dials()).toBeGreaterThanOrEqual(3)
-    expect(dials()).toBeLessThanOrEqual(4)
+    expect(dials()).toBeLessThanOrEqual(8)
   })
 
   it('race 4: a handoff under a credential gate keeps the gate and dials nothing', () => {

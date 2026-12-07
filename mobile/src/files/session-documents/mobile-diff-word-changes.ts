@@ -150,7 +150,7 @@ export function changedRangesOf(
   let at = 0
   for (const segment of segments) {
     const end = at + segment.text.length
-    if (segment.changed) {
+    if (segment.changed === 'add' || segment.changed === 'delete') {
       side = segment.changed
       const last = ranges.at(-1)
       if (last && last[1] === at) {
