@@ -7,7 +7,7 @@ import type { BotItemOutput } from '../../../../../../shared/bots/bot-item-outpu
 import { NativeChatImageViewer } from '../../../native-chat/media/images/NativeChatImageAttachments'
 import { NativeChatMarkdownImageOwnerContext } from '../../../native-chat/media/images/native-chat-markdown-image-owner'
 import { useNativeChatLinkClick } from '../../../native-chat/links/actions/native-chat-link-click-context'
-import { NativeChatTextAttachmentOpener } from '../../../native-chat/media/text/NativeChatTextAttachments'
+import { NativeChatAttachmentOpener } from '../../../native-chat/media/text/NativeChatTextAttachments'
 import { isCommittedChatAttachmentCandidate } from '../../../../../../shared/native-chat/attachments/native-chat-text-attachment-references'
 import { useOpenWeb } from '../BotItemLinks'
 
@@ -15,7 +15,7 @@ export type BotItemOutputOpen = (output: BotItemOutput, event: MouseEvent<HTMLEl
 
 export function useBotItemOutputOpen(): { onOpen: BotItemOutputOpen; viewer: React.ReactNode } {
   const onLinkClick = useNativeChatLinkClick()
-  const openText = useContext(NativeChatTextAttachmentOpener)
+  const openAttachment = useContext(NativeChatAttachmentOpener)
   const runtimeContext = useContext(NativeChatMarkdownImageOwnerContext)?.runtimeContext ?? null
   const openWeb = useOpenWeb()
   const [image, setImage] = useState<string | null>(null)
@@ -34,9 +34,13 @@ export function useBotItemOutputOpen(): { onOpen: BotItemOutputOpen; viewer: Rea
     }
     if (onLinkClick) {
       onLinkClick(event, createNativeChatFileHref(path, 'literal'))
-    } else if (openText && isCommittedChatAttachmentCandidate(path)) {
-      // Where links don't open, an attachment's text still opens chat's preview.
-      openText(path)
+    } else if (
+      openAttachment &&
+      isCommittedChatAttachmentCandidate(path) &&
+      openAttachment.canOpen(path)
+    ) {
+      // Where links don't open, an attachment still opens chat's preview.
+      openAttachment.open(path)
     }
   }
   const viewer = (
