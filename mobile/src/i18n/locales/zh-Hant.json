@@ -2718,7 +2718,13 @@
     "htmlViewer": {
       "page": "頁面",
       "static": "靜態",
-      "source": "原始碼"
+      "source": "原始碼",
+      "goBack": "返回上一頁",
+      "refresh": "重新整理",
+      "moreActions": "更多操作",
+      "openInBrowser": "在瀏覽器中開啟",
+      "openInBrowserFailed": "無法在瀏覽器中開啟，請改試分享檔案。",
+      "shareFailed": "無法分享這個檔案。"
     },
     "filePreviewActions": {
       "openInSession": "在工作階段中開啟",
