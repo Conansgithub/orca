@@ -7,13 +7,31 @@ import {
   htmlViewParamsSchema,
   type BridgeHtmlOpenParams
 } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
+import { createMobileChatAttachmentReader } from '../files/attachments/mobile-chat-attachment-read'
 import { statRead } from '../files/media/mobile-file-media-download'
 import { readFullTextFile } from '../files/mobile-file-full-text'
 import { scopeRpcClientToExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { presentHtmlPage, shownHtmlPage } from './native-html-page'
+import { readFullAttachmentText } from './file-server/file-server-attachment'
+import { splitAttachmentPath } from './file-server/file-server-paths'
 import { fileServerUrl } from './file-server/file-server'
+import { presentHtmlPage, shownHtmlPage } from './native-html-page'
+import { createNativeHtmlSharer } from './native-html-share'
+import type { HostFileRequest } from './host-file-handoff/native-host-file-handoff'
+
+function pageKeyOf(parsed: BridgeHtmlOpenParams): string {
+  return 'attachmentPath' in parsed
+    ? JSON.stringify([parsed.executionHost ?? '', 'attachment', parsed.attachmentPath])
+    : JSON.stringify([parsed.executionHost ?? '', parsed.worktreeId, parsed.relativePath])
+}
+
+function shareRequestOf(parsed: BridgeHtmlOpenParams): HostFileRequest {
+  const host = parsed.executionHost ? { executionHost: parsed.executionHost } : {}
+  return 'attachmentPath' in parsed
+    ? { attachmentPath: parsed.attachmentPath, ...host }
+    : { worktreeId: parsed.worktreeId, relativePath: parsed.relativePath, ...host }
+}
 
 export function createNativeHtmlViewer(
   readClient: () => RpcClient | null,
@@ -21,30 +39,65 @@ export function createNativeHtmlViewer(
 ) {
   let generation = 0
   let loadingKey: string | null = null
-  return {
-    serve: async (params: unknown, onClose?: () => void): Promise<Record<string, never>> => {
-      const { worktreeId, relativePath, executionHost } = htmlViewParamsSchema.parse(params)
-      const key = JSON.stringify([executionHost ?? '', worktreeId, relativePath])
-      // The screen opens HTML on entry; the page's own open of the same file must not reload it.
-      if (shownHtmlPage()?.key === key) {
-        return {}
-      }
-      if (!isFocused()) {
-        throw new Error('the HTML page is not focused')
-      }
-      const client = readClient()
-      if (!client) {
-        throw new Error('no desktop connection to read the HTML file from')
-      }
-      const title = getRuntimePathBasename(relativePath)
-      const mine = ++generation
-      loadingKey = key
-      presentHtmlPage({ key, title, onClose, status: 'loading' })
-      // Closed by the user, replaced by a newer open, or the screen went away: leave the viewer alone.
-      const stillMine = () => mine === generation && shownHtmlPage()?.key === key
-      try {
+  const sharer = createNativeHtmlSharer(readClient, () => shownHtmlPage() !== null)
+
+  const open = async (
+    params: unknown,
+    onClose?: () => void,
+    force = false
+  ): Promise<Record<string, never>> => {
+    const parsed = htmlViewParamsSchema.parse(params)
+    const key = pageKeyOf(parsed)
+    // The screen opens HTML on entry; the page's own open of the same file must not reload it.
+    if (!force && shownHtmlPage()?.key === key) {
+      return {}
+    }
+    if (!force && !isFocused()) {
+      throw new Error('the HTML page is not focused')
+    }
+    const client = readClient()
+    if (!client) {
+      throw new Error('no desktop connection to read the HTML file from')
+    }
+    const path = 'attachmentPath' in parsed ? parsed.attachmentPath : parsed.relativePath
+    const title = getRuntimePathBasename(path)
+    const reload = () => {
+      void open(parsed, onClose, true).catch(() => {})
+    }
+    const handleClose = () => {
+      sharer.cancel()
+      onClose?.()
+    }
+    const mine = ++generation
+    loadingKey = key
+    presentHtmlPage({ key, title, onClose: handleClose, reload, status: 'loading' })
+    // Closed by the user, replaced by a newer open, or the screen went away: leave the viewer alone.
+    const stillMine = () => mine === generation && shownHtmlPage()?.key === key
+    try {
+      const { executionHost } = parsed
+      const rpc = executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client
+      let uri: string | null
+      let readSource: () => Promise<string>
+      if ('attachmentPath' in parsed) {
+        const parts = splitAttachmentPath(parsed.attachmentPath)
+        if (!parts) {
+          throw new Error('Invalid attachment path')
+        }
+        const readAttachment = createMobileChatAttachmentReader(rpc)
+        await readAttachment({ path: parsed.attachmentPath, offset: 0, length: 1 })
+        uri = await fileServerUrl(
+          {
+            readClient,
+            attachmentDir: parts.dir,
+            ...(parsed.worktreeId ? { worktreeId: parsed.worktreeId } : {}),
+            ...(executionHost ? { executionHost } : {})
+          },
+          parts.name
+        )
+        readSource = () => readFullAttachmentText(rpc, parsed.attachmentPath)
+      } else {
+        const { worktreeId, relativePath } = parsed
         // Stat first: a missing file gets a message instead of an empty page.
-        const rpc = executionHost ? scopeRpcClientToExecutionHost(client, executionHost) : client
         const stat = statRead.interpret(
           await statRead.request(
             rpc,
@@ -55,38 +108,47 @@ export function createNativeHtmlViewer(
         if (stat.isDirectory) {
           throw new Error('This is a folder, not an HTML file')
         }
-        const uri = await fileServerUrl(
+        uri = await fileServerUrl(
           { readClient, worktreeId, ...(executionHost ? { executionHost } : {}) },
           relativePath
         )
-        if (!uri) {
-          throw new Error('This app build cannot serve files to the viewer')
-        }
-        if (stillMine()) {
-          presentHtmlPage({
-            key,
-            title,
-            onClose,
-            status: 'ready',
-            uri,
-            readSource: () => readFullTextFile(rpc, worktreeId, relativePath)
-          })
-        }
-        return {}
-      } catch (error) {
-        if (stillMine()) {
-          const message = error instanceof Error ? error.message : 'Unable to read this HTML file'
-          presentHtmlPage({ key, title, onClose, status: 'error', message })
-        }
-        throw error
-      } finally {
-        if (mine === generation) {
-          loadingKey = null
-        }
+        readSource = () => readFullTextFile(rpc, worktreeId, relativePath)
       }
-    },
+      if (!uri) {
+        throw new Error('This app build cannot serve files to the viewer')
+      }
+      if (stillMine()) {
+        const shareRequest = shareRequestOf(parsed)
+        presentHtmlPage({
+          key,
+          title,
+          onClose: handleClose,
+          reload,
+          status: 'ready',
+          uri,
+          readSource,
+          share: () => sharer.share(shareRequest)
+        })
+      }
+      return {}
+    } catch (error) {
+      if (stillMine()) {
+        const message = error instanceof Error ? error.message : 'Unable to read this HTML file'
+        presentHtmlPage({ key, title, onClose: handleClose, reload, status: 'error', message })
+      }
+      throw error
+    } finally {
+      if (mine === generation) {
+        loadingKey = null
+      }
+    }
+  }
+
+  return {
+    serve: (params: unknown, onClose?: () => void) => open(params, onClose, false),
     dispose: () => {
       generation++
+      sharer.cancel()
       // A viewer still loading for a screen that left would spin forever; a loaded one stays open.
       const shown = shownHtmlPage()
       if (shown?.status === 'loading' && shown.key === loadingKey) {
@@ -128,10 +190,12 @@ export function useNativeHtmlViewer(
     const leave = () =>
       navigation.canGoBack()
         ? navigation.goBack()
-        : router.replace({
-            pathname: '/h/[hostId]/files/[worktreeId]',
-            params: { hostId, worktreeId }
-          })
+        : worktreeId
+          ? router.replace({
+              pathname: '/h/[hostId]/files/[worktreeId]',
+              params: { hostId, worktreeId }
+            })
+          : router.replace({ pathname: '/h/[hostId]', params: { hostId } })
     void viewer.serve(openOnEntry, leave).catch((error: unknown) => {
       console.warn('[html-viewer] could not open the HTML file on entry', error)
     })

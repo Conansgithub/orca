@@ -2,8 +2,10 @@
 // The preview route provides the HTML file to open on entry.
 import { createContext, useContext, useMemo } from 'react'
 import { parseExecutionHostId } from '../../../src/shared/execution-host/execution-host'
+import { isChatAttachmentStorePath } from '../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 import type { MobileFilePreviewRouteParams } from '../files/preview/mobile-file-preview-route'
 import type { BridgeHtmlOpenParams } from '../mobile-web-shell/bridge/native-capabilities/bridge-html-file-verbs'
+import { isHtmlPath } from './file-server/file-server-paths'
 import { useNativeDeviceVerbs, type NativeDeviceVerb } from './use-native-device-verbs'
 import { useNativeHtmlViewer } from './native-html-view'
 import { useNativeFileUrls } from './native-file-url'
@@ -19,18 +21,26 @@ export function useHtmlOpenOnEntry(
 ): BridgeHtmlOpenParams | undefined {
   const worktreeId = params?.worktreeId
   const relativePath =
-    params?.source === 'worktree' && !params.line && /\.html?$/i.test(params.relativePath ?? '')
+    params?.source === 'worktree' && !params.line && isHtmlPath(params.relativePath ?? '')
       ? params.relativePath
+      : undefined
+  const attachmentPath =
+    params?.source === 'chatAttachment' &&
+    !params.line &&
+    params.absolutePath &&
+    isChatAttachmentStorePath(params.absolutePath) &&
+    isHtmlPath(params.absolutePath)
+      ? params.absolutePath
       : undefined
   const server = parseExecutionHostId(executionHost)
   const runtimeId = server?.kind === 'runtime' ? server.id : undefined
-  return useMemo(
-    () =>
-      worktreeId && relativePath
-        ? { worktreeId, relativePath, ...(runtimeId ? { executionHost: runtimeId } : {}) }
-        : undefined,
-    [relativePath, runtimeId, worktreeId]
-  )
+  return useMemo(() => {
+    const host = runtimeId ? { executionHost: runtimeId } : {}
+    if (attachmentPath) {
+      return { attachmentPath, ...(worktreeId ? { worktreeId } : {}), ...host }
+    }
+    return worktreeId && relativePath ? { worktreeId, relativePath, ...host } : undefined
+  }, [attachmentPath, relativePath, runtimeId, worktreeId])
 }
 
 export function useNativeFileVerbs(

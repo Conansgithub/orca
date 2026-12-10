@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   encodeWorkspacePath,
   fileServerContentType,
+  joinAttachmentSibling,
   parseByteRange,
   resolveFileTarget,
+  splitAttachmentPath,
   tokenFromHeader,
   tokenFromHost
 } from './file-server-paths'
@@ -66,5 +68,29 @@ describe('loopback file server paths (fork)', () => {
     expect(parseByteRange('bytes=-30', 100)).toEqual({ start: 70, end: 99 })
     expect(parseByteRange('bytes=100-', 100)).toBe('unsatisfiable')
     expect(parseByteRange('bytes=0-1,5-6', 100)).toBeNull()
+  })
+
+  it('splits attachment store paths and confines sibling lookups to one folder', () => {
+    const dir = '/Users/me/.orca/agent-session-attachments/11111111-2222-3333-4444-555555555555'
+    expect(splitAttachmentPath(`${dir}/plan.packed.html`)).toEqual({
+      dir,
+      name: 'plan.packed.html'
+    })
+    expect(
+      splitAttachmentPath(
+        'C:\\orca\\agent-session-attachments\\11111111-2222-3333-4444-555555555555\\plan.htm'
+      )
+    ).toEqual({
+      dir: 'C:\\orca\\agent-session-attachments\\11111111-2222-3333-4444-555555555555',
+      name: 'plan.htm'
+    })
+    expect(splitAttachmentPath('relative.html')).toBeNull()
+    expect(splitAttachmentPath('/plan.html')).toBeNull()
+
+    expect(joinAttachmentSibling(dir, 'style.css')).toBe(`${dir}/style.css`)
+    expect(joinAttachmentSibling('C:\\orca\\u', 'style.css')).toBe('C:\\orca\\u\\style.css')
+    for (const bad of ['', '.', '..', '../other.css', 'sub/a.css', 'a\\b.css', 'a\0.css']) {
+      expect(joinAttachmentSibling(dir, bad)).toBeNull()
+    }
   })
 })
