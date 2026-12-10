@@ -106,7 +106,7 @@ const DECLARED_PAGE_ROUTES = [
   {
     pathname: '/h/[hostId]/items/[worktreeId]',
     grants: ['navigate', 'storage', 'externalLink', 'haptics', 'native.clipboard.write'],
-    optionalGrants: [DEVICE_STORE_GRANT]
+    optionalGrants: ['native.html.view', DEVICE_STORE_GRANT]
   },
   // A group room: Back and its item hops navigate, Copy writes the clipboard, + picks photos and the mic dictates (all three media and audio verbs, as a chat's).
   // The mic's optional grants match the session's: without native.speech.act the computer transcribes, without native.a11y.announce the page's live region speaks.
@@ -128,6 +128,7 @@ const DECLARED_PAGE_ROUTES = [
     optionalGrants: [
       'externalNavigation',
       'native.media.skipped',
+      'native.html.view',
       'native.image.act',
       'native.speech.act',
       'native.a11y.announce',

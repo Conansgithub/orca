@@ -3,9 +3,21 @@
  * `key` names the file; the viewer opens on `loading` at once, so a slow read never shows the in-page preview.
  * `onClose` runs when the user closes it (not when a screen leaves), e.g. to leave a screen that only held it.
  */
-export type HtmlPage = { key: string; title: string; onClose?: () => void } & (
+export type HtmlPage = {
+  key: string
+  title: string
+  onClose?: () => void
+  /** Re-runs the host load (e.g. after an error or to force a fresh session). */
+  reload?: () => void
+} & (
   | { status: 'loading' }
-  | { status: 'ready'; uri: string; readSource: () => Promise<string> }
+  | {
+      status: 'ready'
+      uri: string
+      readSource: () => Promise<string>
+      /** Downloads the HTML file from the host and presents the system share sheet. */
+      share?: () => Promise<void>
+    }
   | { status: 'error'; message: string }
 )
 
@@ -45,4 +57,21 @@ export function keepsHtmlNavigationInside(url: string, pageUri: string): boolean
     (origin !== undefined && (url === origin || url.startsWith(`${origin}/`))) ||
     /^(about|data|blob|javascript):/i.test(url)
   )
+}
+
+export type HtmlBackAction = 'close-menu' | 'web-back' | 'close-viewer'
+
+/** Hardware Back closes the menu first, then walks WebView history, and closes the viewer at the root. */
+export function resolveHtmlBackAction(state: {
+  menuOpen: boolean
+  mode: 'page' | 'static' | 'source'
+  canWebGoBack: boolean
+}): HtmlBackAction {
+  if (state.menuOpen) {
+    return 'close-menu'
+  }
+  if (state.mode !== 'source' && state.canWebGoBack) {
+    return 'web-back'
+  }
+  return 'close-viewer'
 }
