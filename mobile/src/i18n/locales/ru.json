@@ -2661,7 +2661,13 @@
     "htmlViewer": {
       "page": "Страница",
       "static": "Статика",
-      "source": "Код"
+      "source": "Код",
+      "goBack": "Назад",
+      "refresh": "Обновить",
+      "moreActions": "Другие действия",
+      "openInBrowser": "Открыть в браузере",
+      "openInBrowserFailed": "Не удалось открыть в браузере. Попробуйте «Поделиться».",
+      "shareFailed": "Не удалось поделиться этим файлом."
     },
     "filePreviewActions": {
       "openInSession": "Открыть в сессии",

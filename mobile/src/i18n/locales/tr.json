@@ -2535,7 +2535,13 @@
     "htmlViewer": {
       "page": "Sayfa",
       "static": "Statik",
-      "source": "Kaynak"
+      "source": "Kaynak",
+      "goBack": "Geri",
+      "refresh": "Yenile",
+      "moreActions": "Diğer işlemler",
+      "openInBrowser": "Tarayıcıda aç",
+      "openInBrowserFailed": "Tarayıcıda açılamadı. Bunun yerine Paylaş seçeneğini deneyin.",
+      "shareFailed": "Bu dosya paylaşılamadı."
     },
     "filePreviewActions": {
       "openInSession": "Oturumda Aç",

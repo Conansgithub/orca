@@ -2706,7 +2706,13 @@
     "htmlViewer": {
       "page": "Page",
       "static": "Static",
-      "source": "Source"
+      "source": "Source",
+      "goBack": "Back",
+      "refresh": "Refresh",
+      "moreActions": "More actions",
+      "openInBrowser": "Open in browser",
+      "openInBrowserFailed": "Couldn't open in browser. Try Share instead.",
+      "shareFailed": "Couldn't share this file."
     }
   },
   "session": {

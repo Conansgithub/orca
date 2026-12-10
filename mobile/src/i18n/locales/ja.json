@@ -2530,7 +2530,13 @@
     "htmlViewer": {
       "page": "ページ",
       "static": "静的",
-      "source": "ソース"
+      "source": "ソース",
+      "goBack": "戻る",
+      "refresh": "再読み込み",
+      "moreActions": "その他の操作",
+      "openInBrowser": "ブラウザーで開く",
+      "openInBrowserFailed": "ブラウザーで開けませんでした。共有をお試しください。",
+      "shareFailed": "このファイルを共有できませんでした。"
     },
     "filePreviewActions": {
       "openInSession": "セッションで開く",

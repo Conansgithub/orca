@@ -2531,7 +2531,13 @@
     "htmlViewer": {
       "page": "페이지",
       "static": "정적",
-      "source": "소스"
+      "source": "소스",
+      "goBack": "뒤로",
+      "refresh": "새로고침",
+      "moreActions": "추가 작업",
+      "openInBrowser": "브라우저에서 열기",
+      "openInBrowserFailed": "브라우저에서 열 수 없습니다. 공유를 시도해 보세요.",
+      "shareFailed": "이 파일을 공유할 수 없습니다."
     },
     "filePreviewActions": {
       "openInSession": "세션에서 열기",

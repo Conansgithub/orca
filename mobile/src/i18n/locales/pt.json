@@ -2598,7 +2598,13 @@
     "htmlViewer": {
       "page": "Página",
       "static": "Estática",
-      "source": "Código"
+      "source": "Código",
+      "goBack": "Voltar",
+      "refresh": "Atualizar",
+      "moreActions": "Mais ações",
+      "openInBrowser": "Abrir no navegador",
+      "openInBrowserFailed": "Não foi possível abrir no navegador. Tente Compartilhar.",
+      "shareFailed": "Não foi possível compartilhar este arquivo."
     },
     "filePreviewActions": {
       "openInSession": "Abrir na sessão",
