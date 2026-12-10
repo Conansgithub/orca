@@ -42,7 +42,9 @@ import {
   type NativeChatAttachmentPreviewKind
 } from '../../../../src/shared/native-chat/attachments/native-chat-attachment-preview-kind'
 import { MobileChatAttachmentPreview } from './MobileChatAttachmentPreview'
+import { MobileChatAttachmentHtmlPreview } from './MobileChatAttachmentHtmlPreview'
 import { MobileChatAttachmentMarkdownPreview } from './MobileChatAttachmentMarkdownPreview'
+import { isHtmlPath } from '../../platform/file-server/file-server-paths'
 import { isMarkdownPath } from '../explorer/file-tree'
 import { chatTextAttachmentName } from '../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 import { decodeCanonicalBase64Bytes } from '../../transport/encryption/base64-byte-codec'
@@ -55,6 +57,10 @@ type State =
 export function MobileChatAttachmentRoute({ params }: { params: MobileFilePreviewRouteParams }) {
   const path = params.absolutePath ?? ''
   const kind = nativeChatAttachmentPreviewKind(path)
+  // Fork (Conansgithub/orca): HTML attachments open the full viewer on new shells and render sealed HTML otherwise.
+  if (isHtmlPath(path)) {
+    return <MobileChatAttachmentHtmlPreview params={params} />
+  }
   // Markdown attachments render as prose with a Preview/Source switch and workspace-resolved file links.
   if (kind === 'text' && isMarkdownPath(path)) {
     return <MobileChatAttachmentMarkdownPreview params={params} />

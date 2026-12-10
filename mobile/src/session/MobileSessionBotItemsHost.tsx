@@ -18,6 +18,7 @@ import { useMobileDictationLive } from '../dictation/use-mobile-dictation-live'
 import { MobileNativeChatDictationPreviewContext } from './native-chat/composer/dictation/mobile-native-chat-dictation-preview-context'
 import { BotItemCommentMicContext } from '../bots/items/bot-item-comment-mic'
 import { openBotItemFile } from '../bots/items/bot-item-file-open'
+import { useHtmlOpener } from '../platform/html-opener'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useWorkspaceRouteHandoff } from '../navigation/workspace-route-handoff'
 import { useRouteHandoff } from '../navigation/route-handoff'
@@ -67,6 +68,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
   const executionHost = useWorkspaceExecutionHost()
   const openMobileSession = useOpenMobileSession()
   const openMobileAutomations = useOpenMobileAutomations()
+  const openHtml = useHtmlOpener()
   // An item's comment box dictates with this screen's one dictation, as its chat composers do.
   const dictationLive = useMobileDictationLive(dictation, controller.cancelDictation, hostId ?? '')
   const { dictationEnabled, dictationMode, handleDictationToggle } = controller
@@ -116,7 +118,8 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
     openMobileSession,
     openMobileAutomations,
     nativeChatController,
-    pageKey
+    pageKey,
+    openHtml
   }
   const actionsRef = useRef(latest)
   useEffect(() => {
@@ -288,9 +291,11 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
       path,
       router: cur.router,
       hostId: cur.hostId,
+      executionHost: cur.executionHost,
       worktreeId: cur.worktreeId,
       t: cur.t,
-      toast
+      toast,
+      openHtml: cur.openHtml
     })
   }, [])
   const online = connState === 'connected'

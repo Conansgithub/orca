@@ -1,11 +1,21 @@
 import * as z from 'zod'
+import { isChatAttachmentStorePath } from '../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 
 // Fork (Conansgithub/orca): the in-page preview is sealed (no script), so HTML files also open in a full native WebView.
-export const htmlViewParamsSchema = z.strictObject({
-  worktreeId: z.string().min(1),
-  relativePath: z.string().regex(/\.html?$/i),
-  executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
-})
+export const htmlViewParamsSchema = z.union([
+  z.strictObject({
+    worktreeId: z.string().min(1),
+    relativePath: z.string().regex(/\.html?$/i),
+    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
+  }),
+  z.strictObject({
+    attachmentPath: z
+      .string()
+      .refine((path) => isChatAttachmentStorePath(path) && /\.html?$/i.test(path)),
+    worktreeId: z.string().min(1).optional(),
+    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
+  })
+])
 export const htmlViewResultSchema = z.strictObject({})
 export type BridgeHtmlOpenParams = z.infer<typeof htmlViewParamsSchema>
 

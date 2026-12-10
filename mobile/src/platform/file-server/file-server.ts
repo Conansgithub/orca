@@ -23,11 +23,13 @@ import {
   tokenFromHeader,
   tokenFromHost
 } from './file-server-paths'
+import { serveAttachmentResponse } from './file-server-attachment'
 
 export type FileScope = {
   /** Read per request: the host connection may be replaced while a page stays open. */
   readClient: () => RpcClient | null
-  worktreeId: string
+  worktreeId?: string
+  attachmentDir?: string
   executionHost?: `runtime:${string}`
 }
 
@@ -132,12 +134,13 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
     const rpc = scope.executionHost
       ? scopeRpcClientToExecutionHost(client, scope.executionHost)
       : client
-    const resolved = resolveFileTarget(target, await rootOf(scope, rpc))
+    const root = scope.worktreeId ? await rootOf(scope.worktreeId, scope.executionHost, rpc) : null
+    const resolved = resolveFileTarget(target, root)
     if (!resolved) {
       return void (await refuse(404))
     }
     const assetType = resolved.kind === 'absolute' ? fileServerContentType(resolved.path) : null
-    if (resolved.kind === 'absolute' && assetType) {
+    if (resolved.kind === 'absolute' && assetType && scope.worktreeId) {
       const asset = { worktree: `id:${scope.worktreeId}`, path: resolved.path }
       const first = await readPageAsset(rpc, asset, 0)
       if (first) {
@@ -164,6 +167,25 @@ async function serve({ id, method, target, headers }: FileServerRequest): Promis
     const contentType = fileServerContentType(relativePath)
     if (!contentType) {
       return void (await refuse(403))
+    }
+    if (
+      scope.attachmentDir &&
+      (await serveAttachmentResponse({
+        rpc,
+        attachmentDir: scope.attachmentDir,
+        relativePath,
+        method,
+        rangeHeader: headers.range,
+        contentType,
+        htmlMaxBytes: HTML_REWRITE_MAX_BYTES,
+        head,
+        write: (base64) => server.write(id, base64)
+      }))
+    ) {
+      return
+    }
+    if (!scope.worktreeId) {
+      return void (await refuse(404))
     }
     const params = { worktree: `id:${scope.worktreeId}`, relativePath }
     const statReply = await statRead.request(rpc, params, RPC_OPTIONS)
@@ -216,12 +238,16 @@ function readPageAsset(rpc: RpcClient, asset: { worktree: string; path: string }
     .catch(() => null)
 }
 
-function rootOf(scope: FileScope, rpc: RpcClient): Promise<string | null> {
-  const key = `${scope.executionHost ?? ''}\n${scope.worktreeId}`
+function rootOf(
+  worktreeId: string,
+  executionHost: `runtime:${string}` | undefined,
+  rpc: RpcClient
+): Promise<string | null> {
+  const key = `${executionHost ?? ''}\n${worktreeId}`
   let root = roots.get(key)
   if (!root) {
     root = workspaceRootRead
-      .request(rpc, { worktree: `id:${scope.worktreeId}`, query: '', limit: 1 }, RPC_OPTIONS)
+      .request(rpc, { worktree: `id:${worktreeId}`, query: '', limit: 1 }, RPC_OPTIONS)
       .then((reply) => {
         const outcome = workspaceRootRead.interpret(reply)
         return outcome.accepted ? outcome.value.rootPath : null

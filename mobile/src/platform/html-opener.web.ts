@@ -12,11 +12,14 @@ export function useHtmlOpener(): HtmlOpener | null {
   return useMemo(
     () =>
       verbs.canOpenHtml
-        ? ({ worktreeId, relativePath }) =>
+        ? (file) =>
             verbs.openHtml({
-              worktreeId,
-              relativePath,
-              ...(executionHost ? { executionHost } : {})
+              ...file,
+              ...(file.executionHost
+                ? { executionHost: file.executionHost }
+                : executionHost
+                  ? { executionHost }
+                  : {})
             })
         : null,
     [verbs, executionHost]
