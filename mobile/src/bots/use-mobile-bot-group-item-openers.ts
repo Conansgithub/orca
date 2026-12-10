@@ -12,9 +12,13 @@ import {
 import { openMobileStructuredSession } from '../session/native-chat/agent-session/open-mobile-structured-session'
 import { botCardChatOpener } from '../session/native-chat/transcript/bot-cards/mobile-bot-card-chat-open'
 import { useOpenMobileSession } from '../session/use-open-mobile-session'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { useRouteHandoff } from '../navigation/route-handoff'
+import { useHtmlOpener } from '../platform/html-opener'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { botHomeWorktreeId } from './host-bots-read'
 import type { PhoneBot } from './host-bots-operations'
+import { openBotItemFile } from './items/bot-item-file-open'
 import { openBotItemWorker } from './items/bot-item-worker-open'
 import { useOpenBotHome } from './use-open-bot-home'
 
@@ -37,6 +41,9 @@ export function useMobileBotGroupItemOpeners({
 }) {
   const openMobileSession = useOpenMobileSession()
   const openBotHome = useOpenBotHome()
+  const router = useRouteHandoff()
+  const t = useMobileTranslation()
+  const openHtml = useHtmlOpener()
   const chatOpener = useMemo(
     () =>
       botCardChatOpener({
@@ -125,6 +132,18 @@ export function useMobileBotGroupItemOpeners({
         current,
         showToast
       })
-    }
+    },
+    file: (path: string, bot: PhoneBot) =>
+      openBotItemFile({
+        path,
+        router,
+        hostId,
+        executionHost,
+        worktreeId: botHomeWorktreeId(bot),
+        t,
+        toast: showToast,
+        onRequestClose: onClose,
+        openHtml
+      })
   }
 }

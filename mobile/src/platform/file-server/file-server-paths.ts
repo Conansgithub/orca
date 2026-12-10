@@ -103,6 +103,36 @@ export function encodeWorkspacePath(relativePath: string): string {
   return relativePath.split('/').map(encodeURIComponent).join('/')
 }
 
+/** Splits a host attachment store path (POSIX or Windows) into its directory and file name. */
+export function splitAttachmentPath(path: string): { dir: string; name: string } | null {
+  const slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
+  if (slash <= 0 || slash === path.length - 1) {
+    return null
+  }
+  const name = path.slice(slash + 1)
+  if (!name || name === '.' || name === '..' || name.includes('\0')) {
+    return null
+  }
+  return { dir: path.slice(0, slash), name }
+}
+
+/** Joins a single-segment relative resource name beside an attachment in the same upload directory. */
+export function joinAttachmentSibling(dir: string, relativePath: string): string | null {
+  if (
+    !dir ||
+    !relativePath ||
+    relativePath === '.' ||
+    relativePath === '..' ||
+    relativePath.includes('/') ||
+    relativePath.includes('\\') ||
+    relativePath.includes('\0')
+  ) {
+    return null
+  }
+  const sep = dir.includes('\\') && !dir.includes('/') ? '\\' : '/'
+  return `${dir}${sep}${relativePath}`
+}
+
 export type ByteRange = { start: number; end: number }
 
 /** One `bytes=` range, clamped to the file; null means serve it whole; 'unsatisfiable' is a 416. */
