@@ -2521,7 +2521,13 @@
     "htmlViewer": {
       "page": "Seite",
       "static": "Statisch",
-      "source": "Quelltext"
+      "source": "Quelltext",
+      "goBack": "Zurück",
+      "refresh": "Aktualisieren",
+      "moreActions": "Weitere Aktionen",
+      "openInBrowser": "Im Browser öffnen",
+      "openInBrowserFailed": "Konnte nicht im Browser geöffnet werden. Versuche stattdessen Teilen.",
+      "shareFailed": "Diese Datei konnte nicht geteilt werden."
     },
     "filePreviewActions": {
       "openInSession": "In Sitzung öffnen",
