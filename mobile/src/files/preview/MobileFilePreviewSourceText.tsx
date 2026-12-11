@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ActivityIndicator,
   Platform,
-  Pressable,
   Text,
   View,
   VirtualizedList,
@@ -41,13 +39,12 @@ import {
   type MobileFilePreviewDocument
 } from './mobile-file-preview-syntax'
 import { filePreviewStylesSheet } from './mobile-file-preview-styles'
+import { MobileFilePreviewSourceBar, type SourceFullRead } from './MobileFilePreviewSourceBar'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type PreviewLine = MobileHighlightedDiffLine<MobileDiffLine>
-type FullRead = { text: string } | 'loading' | { error: string }
 
 const NO_NOTES: readonly never[] = []
 const NO_STALE: ReadonlySet<string> = new Set()
@@ -82,8 +79,6 @@ export function MobileFilePreviewSourceText({
   loadFull?: () => Promise<string>
 }) {
   const styles = useThemedStyles(filePreviewStylesSheet)
-  const sourceStyles = useThemedStyles(sourceStylesSheet)
-  const colors = useMobileColors()
   const insets = useSafeAreaInsets()
   // Fork (Conansgithub/orca): a wrap switch and a full read past the preview cap.
   const [wrap, setWrap] = useState(true)
@@ -91,11 +86,11 @@ export function MobileFilePreviewSourceText({
   const [fullRead, setFullRead] = useState<{
     content: string
     relativePath: string
-    read: FullRead
+    read: SourceFullRead
   }>()
   const full =
     fullRead?.content === content && fullRead.relativePath === relativePath ? fullRead.read : null
-  const setFull = (read: FullRead) => setFullRead({ content, relativePath, read })
+  const setFull = (read: SourceFullRead) => setFullRead({ content, relativePath, read })
   const fullText = full !== null && typeof full === 'object' && 'text' in full ? full.text : null
   const shownTruncated = truncated && fullText === null
   const document = useMemo(
@@ -318,31 +313,14 @@ export function MobileFilePreviewSourceText({
       {shownTruncated ? (
         <MobileFilePreviewTruncatedNote byteLength={byteLength ?? content.length} bar />
       ) : null}
-      <View style={sourceStyles.bar}>
-        {shownTruncated && loadFull && full === null ? (
-          <Pressable onPress={startLoadFull} accessibilityRole="button">
-            <Text style={sourceStyles.action}>
-              {t('files.filePreviewSourceText.loadFull', 'Load the full file')}
-            </Text>
-          </Pressable>
-        ) : null}
-        {full === 'loading' ? <ActivityIndicator color={colors.textSecondary} /> : null}
-        {full !== null && typeof full === 'object' && 'error' in full ? (
-          <Text style={sourceStyles.barText}>{full.error}</Text>
-        ) : null}
-        <Pressable
-          onPress={() => setWrap(!wrap)}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: wrap }}
-          style={sourceStyles.wrapToggle}
-        >
-          <Text style={sourceStyles.barText}>
-            {wrap
-              ? t('files.filePreviewSourceText.wrapOn', 'Wrap: on')
-              : t('files.filePreviewSourceText.wrapOff', 'Wrap: off')}
-          </Text>
-        </Pressable>
-      </View>
+      <MobileFilePreviewSourceBar
+        shownTruncated={Boolean(shownTruncated)}
+        canLoadFull={Boolean(loadFull)}
+        full={full}
+        onLoadFull={startLoadFull}
+        wrap={wrap}
+        onToggleWrap={() => setWrap(!wrap)}
+      />
       {pastEnd ? (
         <Text style={styles.truncatedBar}>
           {shownTruncated
@@ -392,19 +370,6 @@ export function MobileFilePreviewSourceText({
     </View>
   )
 }
-
-const sourceStylesSheet = themedStyleSheet((colors) => ({
-  bar: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs
-  },
-  wrapToggle: { marginLeft: 'auto' as const, paddingVertical: 4 },
-  barText: { color: colors.textSecondary, fontSize: 12 },
-  action: { color: colors.accentBlue, fontSize: 13 }
-}))
 
 export function MobileFilePreviewTruncatedNote({
   byteLength,
