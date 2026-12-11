@@ -8,18 +8,7 @@ import { DEFAULT_TERMINAL_THEME } from '../terminal-webview-html/theme'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../../../../src/shared/terminal/replay/terminal-scrollback-policy'
 import { TERMINAL_DEFAULT_WORD_SEPARATOR } from '../../../../src/shared/terminal/input/terminal-word-separator'
 import {
-  createEngineTerminal,
-  createEngineUnicode11Addon,
-  createEngineWebglAddon,
-  installWindowErrorReporter,
-  installWindowHostTransport,
-  paintWindowDocumentBackground,
-  postToReactNativeWebView,
-  windowCapturedEngineErrors,
-  windowHasEngine,
-  windowStart,
-  observeWindowViewport,
-  windowViewportRect,
+  createTerminalDocumentHostSeams,
   type TerminalDocumentHost,
   type TerminalDocumentHostSeams
 } from './document-host-seams'
@@ -296,25 +285,6 @@ function createTerminalDocumentState(): TerminalDocumentState {
       swipe: 'terminal',
       keepTouchId: null
     }
-  }
-}
-
-function createTerminalDocumentHostSeams(): TerminalDocumentHostSeams {
-  return {
-    postToHost: postToReactNativeWebView,
-    createTerminal: createEngineTerminal,
-    createUnicode11Addon: createEngineUnicode11Addon,
-    createWebglAddon: createEngineWebglAddon,
-    installErrorReporter: installWindowErrorReporter,
-    capturedEngineErrors: windowCapturedEngineErrors,
-    paintDocumentBackground: paintWindowDocumentBackground,
-    installHostTransport: installWindowHostTransport,
-    hasEngine: windowHasEngine,
-    start: windowStart,
-    viewportRect: windowViewportRect,
-    observeViewport: observeWindowViewport,
-    handsSwipesToPage: false,
-    root: null
   }
 }
 

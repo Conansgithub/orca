@@ -1,17 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FlatList,
-  Platform,
-  Pressable,
-  Text,
-  View,
-  type HostInstance,
-  type ViewStyle
-} from 'react-native'
+import { FlatList, Platform, Text, View, type HostInstance, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { UnfoldVertical } from 'lucide-react-native'
 import type { DiffComment } from '../../../../../src/shared/file-review/diff-comment-types'
-import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import {
   DIFF_LINE_ID_PREFIX,
@@ -37,6 +27,7 @@ import {
   type ShownRow
 } from './use-mobile-diff-review-shown-rows'
 import { MobileDiffReviewShowMoreRow } from './MobileDiffReviewShowMoreRow'
+import { MobileDiffReviewFoldRow } from './MobileDiffReviewFoldRow'
 import type { MobileDiffReviewThread } from '../diff-actions/mobile-diff-review-github'
 import { MobileDiffReviewThreadRow } from './MobileDiffReviewThreadRow'
 import type { PrThreadActions } from '../pull-request/comments/PrThreadRow'
@@ -88,7 +79,6 @@ export function MobileDiffReviewLines({
   onEditNote: (comment: DiffComment) => void
 }) {
   const styles = useThemedStyles(mobileDiffReviewStylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   const now = useNow(60_000, threadsByLine.size > 0)
   // Opened folds are line indexes into this load; a reload with new lines starts folded again.
@@ -344,46 +334,13 @@ export function MobileDiffReviewLines({
           renderItem={({ item: row }) => (
             <View style={rowFrame}>
               {row.kind === 'fold' ? (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.foldRow,
-                    viewportRow,
-                    pressed && styles.buttonPressed
-                  ]}
+                <MobileDiffReviewFoldRow
+                  hiddenCount={row.hiddenCount}
+                  enclosingLine={row.enclosingLine}
+                  gutterWidth={gutterWidth}
+                  viewportRow={viewportRow}
                   onPress={() => openFold(row.startIndex, row.endIndex)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t(
-                    'components.diffReviewBody.showUnchangedLines',
-                    'Show {{count}} unchanged lines',
-                    { count: row.hiddenCount }
-                  )}
-                >
-                  <View style={[styles.foldIcon, { width: gutterWidth }]}>
-                    <UnfoldVertical size={14} color={colors.diffFoldText} strokeWidth={2} />
-                  </View>
-                  <View style={styles.foldBody}>
-                    <Text style={styles.foldText}>
-                      {row.hiddenCount === 1
-                        ? t(
-                            'components.diffReviewBody.unchangedLines_one',
-                            '{{count}} unchanged line',
-                            {
-                              count: row.hiddenCount
-                            }
-                          )
-                        : t(
-                            'components.diffReviewBody.unchangedLines_other',
-                            '{{count}} unchanged lines',
-                            { count: row.hiddenCount }
-                          )}
-                    </Text>
-                    {row.enclosingLine ? (
-                      <Text style={styles.foldContext} numberOfLines={1}>
-                        {row.enclosingLine}
-                      </Text>
-                    ) : null}
-                  </View>
-                </Pressable>
+                />
               ) : row.kind === 'thread' ? (
                 <View style={viewportRow}>
                   <MobileDiffReviewThreadRow

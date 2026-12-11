@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { MessageSquare } from 'lucide-react-native'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -7,7 +7,6 @@ import type { DiffComment } from '../../../../../src/shared/file-review/diff-com
 import type { MobileDiffLine } from '../diff-state/mobile-diff-lines'
 import type { MobileHighlightedDiffLine } from '../../../files/session-documents/mobile-file-syntax'
 import {
-  EXPAND_LINE_BUTTON_WIDTH,
   MAX_MOBILE_CODE_LINE_COLUMNS,
   MAX_MOBILE_CODE_LINE_DISPLAY_CHARS,
   MAX_MOBILE_CODE_LINE_EXPANDED_CHARS,
@@ -17,10 +16,15 @@ import {
 } from '../../../files/session-documents/mobile-code-line-display'
 import { highlightPlainMobileDiffLine } from '../../../files/session-documents/mobile-diff-line-lazy-highlight'
 import { mobileDiffLineNumber, mobileDiffLinePrefix } from '../diff-state/mobile-diff-format'
-import { spacing, type } from '../../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
+import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { MobileSyntaxSegments } from '../../../components/code-presentation/MobileSyntaxSegments'
+import {
+  DIFF_LINE_CODE_END_PADDING,
+  DIFF_LINE_CODE_START_PADDING,
+  DIFF_LINE_SIGN_WIDTH,
+  mobileDiffReviewLineStylesSheet
+} from './mobile-diff-review-line-styles'
 
 // Each pickable line row carries this id, so a drag finds the row under the finger in the page itself.
 export const DIFF_LINE_ID_PREFIX = 'orca-review-diff-line-'
@@ -101,7 +105,7 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
   side,
   language
 }: Props) {
-  const styles = useThemedStyles(stylesSheet)
+  const styles = useThemedStyles(mobileDiffReviewLineStylesSheet)
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const lineNumber =
@@ -261,7 +265,7 @@ export function MobileDiffReviewCharWidthProbe({
   onCharWidth: (width: number) => void
   onLineHeight?: (height: number) => void
 }) {
-  const styles = useThemedStyles(stylesSheet)
+  const styles = useThemedStyles(mobileDiffReviewLineStylesSheet)
   return (
     <Text
       aria-hidden
@@ -282,18 +286,14 @@ export function MobileDiffReviewCharWidthProbe({
 }
 
 const PROBE_TEXT = '0'.repeat(100)
-const SIGN_WIDTH = 14
 // Room either side of the line number.
 const NUMBER_PADDING = 12
-// The code starts clear of the pinned gutter's edge, so a sideways scroll never slides it under the numbers.
-const CODE_START_PADDING = spacing.xs
-const CODE_END_PADDING = 10
 
 export function mobileDiffReviewGutterWidth(
   numberWidth: number,
   variant: 'diff' | 'file' = 'diff'
 ): number {
-  return numberWidth + (variant === 'diff' ? SIGN_WIDTH : 0) + StyleSheet.hairlineWidth
+  return numberWidth + (variant === 'diff' ? DIFF_LINE_SIGN_WIDTH : 0) + StyleSheet.hairlineWidth
 }
 
 export function mobileCodeLineColumns(
@@ -305,132 +305,14 @@ export function mobileCodeLineColumns(
 
 /** How wide a row must be to hold the longest line, so every row scrolls sideways together. */
 export function mobileCodeRowWidth(gutterWidth: number, codeColumns: number, charWidth: number) {
-  return Math.ceil(gutterWidth + CODE_START_PADDING + codeColumns * charWidth + CODE_END_PADDING)
+  return Math.ceil(
+    gutterWidth +
+      DIFF_LINE_CODE_START_PADDING +
+      codeColumns * charWidth +
+      DIFF_LINE_CODE_END_PADDING
+  )
 }
 
 export function mobileDiffReviewNumberWidth(digits: number, charWidth: number): number {
   return Math.ceil(digits * charWidth + NUMBER_PADDING)
 }
-
-// The page lets long lines run and the file scroll sideways under pinned cells (Kelvin's choice over wrapping).
-const webPinned: ViewStyle =
-  Platform.OS === 'web'
-    ? {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: RN Web renders CSS sticky; this branch never reaches native.
-        position: 'sticky' as ViewStyle['position'],
-        zIndex: 1
-      }
-    : {}
-
-// Use 18px lineHeight alone without padding/minHeight to match desktop diff density (STA-1239).
-const stylesSheet = themedStyleSheet((colors) => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'stretch'
-  },
-  addedRow: {
-    backgroundColor: colors.diffAddedBg
-  },
-  deletedRow: {
-    backgroundColor: colors.diffDeletedBg
-  },
-  // The same blue tint the composer gives a picked skill.
-  selectedRow: {
-    backgroundColor: colors.skillTokenSurface
-  },
-  pinned: {
-    ...webPinned,
-    backgroundColor: colors.bgBase
-  },
-  pinnedLeft: {
-    left: 0
-  },
-  pinnedRight: {
-    right: 0
-  },
-  // A hairline marks where the pinned column ends and the sliding code begins.
-  gutter: {
-    flex: 1,
-    flexDirection: 'row',
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: colors.separator
-  },
-  lineNumber: {
-    paddingRight: 6,
-    textAlign: 'right',
-    color: colors.diffLineNumber,
-    ...type.codeDense
-  },
-  addedNumber: {
-    color: colors.textPrimary,
-    backgroundColor: colors.diffAddedGutter
-  },
-  deletedNumber: {
-    color: colors.textPrimary,
-    backgroundColor: colors.diffDeletedGutter
-  },
-  sign: {
-    width: SIGN_WIDTH,
-    textAlign: 'center',
-    color: colors.diffLineNumber,
-    ...type.codeDense
-  },
-  addedSign: {
-    color: colors.diffAddedSign
-  },
-  deletedSign: {
-    color: colors.diffDeletedSign
-  },
-  code: {
-    flex: 1,
-    minWidth: 0,
-    paddingLeft: CODE_START_PADDING,
-    paddingRight: CODE_END_PADDING
-  },
-  trailingPinned: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'stretch'
-  },
-  expandButton: {
-    width: EXPAND_LINE_BUTTON_WIDTH,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  expandText: {
-    ...type.codeDense,
-    color: colors.syntaxComment
-  },
-  codePressed: {
-    backgroundColor: colors.translucentFill
-  },
-  codeText: {
-    ...(Platform.OS === 'web' ? { whiteSpace: 'pre' as const } : {}),
-    ...type.codeDense,
-    color: colors.textPrimary
-  },
-  // Fork: wrapped rows and half-width side-by-side cells break long lines rather than scroll sideways.
-  wrappedCodeText: {
-    ...(Platform.OS === 'web' ? { whiteSpace: 'pre-wrap' as const } : {}),
-    flexShrink: 1
-  },
-  probe: {
-    position: 'absolute',
-    opacity: 0
-  },
-  notes: {
-    width: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2
-  },
-  noteButton: {
-    minWidth: 32,
-    minHeight: 28,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  noteButtonPressed: {
-    opacity: 0.72
-  }
-}))
