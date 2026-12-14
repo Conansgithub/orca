@@ -141,6 +141,7 @@ function AgentGroup(props: {
   return (
     <>
       <MobileHomeSectionHeading
+        flush
         title={props.title}
         count={props.rows.length}
         aside={props.seeAll ? t('home.activeAgents.seeAll', 'See all agents') : undefined}
